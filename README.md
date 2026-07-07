@@ -1,0 +1,2 @@
+# Ezn
+Cursor hackathon project
