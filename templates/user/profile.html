@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile · EZN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: {
+                        gebetaGreen: '#3b755f',
+                        gebetaLime: '#c7e86a',
+                        gebetaCream: '#faf7f2',
+                        gebetaDark: '#1e2421'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at 10% 20%, rgba(59,117,95,0.08) 0%, transparent 40%),
+                        radial-gradient(circle at 90% 80%, rgba(199,232,106,0.15) 0%, transparent 40%),
+                        linear-gradient(135deg, #faf7f2 0%, #f4eee2 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-gebetaDark min-h-screen flex flex-col">
+    <header class="w-full relative z-10 border-b border-stone-200/40 bg-white/30 backdrop-blur-sm">
+        <div class="mx-auto max-w-7xl px-6 py-4 sm:px-8 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-3.5 group">
+                <div class="overflow-hidden rounded-xl shadow-md group-hover:scale-105 transition">
+                    <img src="/static/img/logo.png" alt="EZN" class="h-10 w-10 object-cover">
+                </div>
+                <div>
+                    <p class="text-base font-black tracking-tight text-gebetaDark">EZN</p>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.3em] text-gebetaGreen">Profile</p>
+                </div>
+            </a>
+            <div class="flex items-center gap-4">
+                <a href="/dashboard" class="text-sm font-bold text-stone-500 hover:text-gebetaGreen transition">
+                    <i class="fa-regular fa-arrow-left mr-1"></i> Dashboard
+                </a>
+                <a href="/logout" class="text-sm font-bold text-stone-500 hover:text-red-600 transition">
+                    <i class="fa-regular fa-right-from-bracket"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center px-4 py-8">
+        <div class="max-w-md w-full">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="mb-4 p-3 rounded-xl text-sm font-semibold {% if category == 'success' %}bg-green-100 text-green-700{% elif category == 'error' %}bg-red-100 text-red-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/60 text-center">
+                <div class="flex justify-center mb-4">
+                    {% if user.profile_pic %}
+                        <img src="{{ user.profile_pic }}" alt="Profile" class="h-24 w-24 rounded-full object-cover border-4 border-gebetaGreen/20">
+                    {% else %}
+                        <div class="h-24 w-24 rounded-full bg-gebetaGreen/20 flex items-center justify-center text-3xl font-black text-gebetaGreen border-4 border-gebetaGreen/20">
+                            {{ user.full_name[0]|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <h2 class="text-2xl font-black text-gebetaDark">{{ user.full_name }}</h2>
+                <p class="text-stone-500 text-sm">{{ user.email }}</p>
+                
+                <div class="mt-6 space-y-3 text-left">
+                    <div class="flex justify-between py-2 border-b border-stone-100">
+                        <span class="text-sm font-semibold text-stone-500">Username</span>
+                        <span class="text-sm font-bold text-gebetaDark">{{ user.username or 'Not set' }}</span>
+                    </div>
+                    <div class="flex justify-between py-2 border-b border-stone-100">
+                        <span class="text-sm font-semibold text-stone-500">Phone</span>
+                        <span class="text-sm font-bold text-gebetaDark">{{ user.phone_number or 'Not set' }}</span>
+                    </div>
+                    <div class="flex justify-between py-2 border-b border-stone-100">
+                        <span class="text-sm font-semibold text-stone-500">Member Since</span>
+                        <span class="text-sm font-bold text-gebetaDark">{{ user.created_at[:10] if user.created_at else 'N/A' }}</span>
+                    </div>
+                    {% if user.bio %}
+                    <div class="py-2">
+                        <span class="text-sm font-semibold text-stone-500">Bio</span>
+                        <p class="text-sm font-medium text-gebetaDark mt-1">{{ user.bio }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="mt-6 flex gap-3">
+                    <a href="/profile/edit" class="flex-1 bg-gebetaGreen hover:bg-gebetaDark text-white text-sm font-bold px-4 py-3 rounded-xl transition shadow-md hover:shadow-lg text-center">
+                        <i class="fa-regular fa-pen mr-2"></i> Edit Profile
+                    </a>
+                    <a href="/dashboard" class="flex-1 bg-white/70 hover:bg-white text-gebetaDark text-sm font-bold px-4 py-3 rounded-xl transition shadow-sm border border-stone-200 text-center">
+                        <i class="fa-regular fa-arrow-left mr-2"></i> Back
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="w-full relative z-10 py-4 border-t border-stone-200/40 bg-white/10 backdrop-blur-sm">
+        <div class="mx-auto max-w-7xl px-6 text-center text-xs font-bold text-stone-400">
+            <p>&copy; 2026 EZN · Ethiopian Sign Language AI</p>
+        </div>
+    </footer>
+</body>
+</html>

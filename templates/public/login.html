@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - EZN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="icon" type="image/png" href="/static/img/logo.png">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Google Sans"', 'Arial', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            accent: '#3b755f',
+                            accentHover: '#2d5a4a',
+                            light: '#f0f5f3'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        .animate-pulseGlow {
+            animation: pulseGlow 3s ease-in-out infinite;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, rgba(59, 117, 95, 0.92), rgba(45, 90, 74, 0.95)), 
+                        url('https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=1200&h=800&fit=crop&crop=center');
+            background-size: cover;
+            background-position: center;
+        }
+        .input-focus {
+            transition: all 0.3s ease;
+        }
+        .input-focus:focus {
+            transform: scale(1.02);
+            box-shadow: 0 0 0 3px rgba(59, 117, 95, 0.2);
+        }
+        .btn-hover {
+            transition: all 0.3s ease;
+        }
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 117, 95, 0.3);
+        }
+        .social-btn {
+            transition: all 0.3s ease;
+        }
+        .social-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        .rounded-hero {
+            border-radius: 0 4rem 4rem 0;
+        }
+        .rounded-hero-left {
+            border-radius: 4rem 0 0 4rem;
+        }
+        @media (max-width: 1023px) {
+            .rounded-hero, .rounded-hero-left {
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#f0f5f3] text-gray-900 font-sans">
+    <main class="grid min-h-screen lg:grid-cols-[1fr_0.95fr]">
+        <section class="hidden lg:block hero-section rounded-hero relative overflow-hidden">
+            <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDM0djItSDI0di0yaDEyek0zNiAyNHYySDI0di0yaDEyeiIvPjwvZz48L2c+PC9zdmc+')] opacity-20"></div>
+            <div class="relative flex h-full flex-col justify-between p-10 text-white">
+                <a href="/" class="flex items-center gap-3">
+                    <img src="/static/img/logo.png" alt="EZN" class="h-12 w-auto brightness-0 invert">
+                    <span class="text-xl font-bold"><span class="text-green-300">EZ</span>N</span>
+                </a>
+                <div class="max-w-lg animate-float">
+                    <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium text-green-200 mb-6">
+                        <span class="w-2 h-2 bg-green-300 rounded-full animate-pulse"></span>
+                        Welcome back
+                    </div>
+                    <h1 class="text-5xl font-bold leading-tight">Access your translation workspace.</h1>
+                    <p class="mt-4 text-lg leading-relaxed text-green-100/90">Real-time Ethiopian Sign Language translation for banks, hospitals, and government services.</p>
+                    <div class="mt-8 flex items-center gap-6">
+                        <div class="flex -space-x-2">
+                            <div class="w-10 h-10 rounded-full border-2 border-white/30 bg-green-400/30 flex items-center justify-center text-sm font-bold">A</div>
+                            <div class="w-10 h-10 rounded-full border-2 border-white/30 bg-green-400/30 flex items-center justify-center text-sm font-bold">B</div>
+                            <div class="w-10 h-10 rounded-full border-2 border-white/30 bg-green-400/30 flex items-center justify-center text-sm font-bold">C</div>
+                            <div class="w-10 h-10 rounded-full border-2 border-white/30 bg-green-400/30 flex items-center justify-center text-sm font-bold">+</div>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-green-200">Empowering 1M+ Deaf Ethiopians</p>
+                            <p class="text-xs text-green-300/70">Real-time translation across 3 languages</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-sm text-green-200/70">Ethiopia's Sign Language AI Platform</p>
+            </div>
+        </section>
+
+        <section class="relative flex items-center justify-center px-4 py-10 bg-white lg:bg-transparent lg:rounded-hero-left">
+            <div class="w-full max-w-md animate-fadeIn">
+                <div class="text-center mb-8">
+                    <a href="/" class="inline-flex items-center gap-3">
+                        <img src="/static/img/logo.png" alt="EZN" class="h-12 w-auto">
+                        <span class="text-2xl font-bold"><span class="text-brand-accent">EZ</span>N</span>
+                    </a>
+                    <h1 class="mt-6 text-3xl font-bold">Welcome back</h1>
+                    <p class="mt-2 text-gray-500">Sign in to continue translating</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="mb-4 rounded-xl p-4 text-sm font-medium {% if category == 'success' %}bg-green-50 text-green-700 border border-green-200{% elif category == 'error' %}bg-red-50 text-red-700 border border-red-200{% else %}bg-blue-50 text-blue-700 border border-blue-200{% endif %} animate-fadeIn">
+                                <i class="fas {% if category == 'success' %}fa-check-circle{% elif category == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %} mr-2"></i>
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <a href="/auth/google" class="social-btn mb-4 flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3.5 text-sm font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+                        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                    </svg>
+                    Continue with Google
+                </a>
+
+                <div class="relative flex items-center justify-center my-5">
+                    <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-200"></div></div>
+                    <span class="relative bg-white px-4 text-xs font-medium text-gray-400">or continue with email</span>
+                </div>
+
+                <form method="POST" class="space-y-4 bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+                    <label class="block">
+                        <span class="text-sm font-semibold text-gray-700">Email address</span>
+                        <input type="email" name="email" required placeholder="you@example.com" class="input-focus mt-2 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-3.5 text-sm outline-none focus:border-brand-accent focus:bg-white">
+                    </label>
+                    <label class="block">
+                        <span class="text-sm font-semibold text-gray-700">Password</span>
+                        <input type="password" name="password" required placeholder="Enter your password" class="input-focus mt-2 w-full rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-3.5 text-sm outline-none focus:border-brand-accent focus:bg-white">
+                    </label>
+                    <button type="submit" class="btn-hover w-full rounded-xl bg-brand-accent px-4 py-3.5 text-sm font-bold text-white hover:bg-brand-accentHover">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Sign in
+                    </button>
+                </form>
+
+                <p class="mt-6 text-center text-sm text-gray-600">No account yet? <a href="/register" class="font-bold text-brand-accent hover:text-brand-accentHover transition">Create one</a></p>
+                <p class="mt-3 text-center"><a href="/" class="text-xs font-medium text-gray-400 hover:text-brand-accent transition"><i class="fas fa-arrow-left mr-1"></i>Back to home</a></p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

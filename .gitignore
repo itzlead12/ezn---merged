@@ -1,0 +1,118 @@
+# =========================
+# Python
+# =========================
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.venv/
+ENV/
+
+# Python packaging
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+
+# =========================
+# IDEs / Editors
+# =========================
+
+.vscode/
+.idea/
+
+*.swp
+*.swo
+
+
+# =========================
+# Jupyter
+# =========================
+
+.ipynb_checkpoints/
+
+
+# =========================
+# Environment files
+# =========================
+
+.env
+.env.*
+*.env
+
+
+# =========================
+# Machine Learning / Models
+# =========================
+
+# Large model files
+*.onnx
+*.tflite
+*.pb
+*.h5
+*.keras
+*.pt
+*.pth
+
+models/
+
+
+# =========================
+# OpenCV / Media Files
+# =========================
+
+# Videos
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Images generated during testing
+captures/
+output/
+results/
+
+# Webcam snapshots
+*.jpg
+*.jpeg
+*.png
+
+
+# =========================
+# Logs
+# =========================
+
+*.log
+
+
+# =========================
+# OS Files
+# =========================
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Mac
+.DS_Store
+
+
+# =========================
+# Temporary Files
+# =========================
+
+*.tmp
+*.temp
+*.bak
+*.cache

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EZN · Ethiopian Sign Language AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="icon" type="image/png" href="/static/img/logo.png">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Google Sans"', 'Arial', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            accent: '#3b755f',
+                            accentHover: '#2d5a4a',
+                            light: '#f0f5f3'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeInUp {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        .animate-pulseGlow {
+            animation: pulseGlow 3s ease-in-out infinite;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slideDown {
+            animation: slideDown 0.6s ease-out forwards;
+        }
+        .hero-gradient {
+            background: radial-gradient(ellipse at 20% 50%, rgba(59, 117, 95, 0.08) 0%, transparent 60%),
+                        radial-gradient(ellipse at 80% 50%, rgba(199, 232, 106, 0.06) 0%, transparent 60%),
+                        linear-gradient(180deg, #f0f5f3 0%, #ffffff 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .btn-hover {
+            transition: all 0.3s ease;
+        }
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(59, 117, 95, 0.3);
+        }
+        .feature-card {
+            transition: all 0.4s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(59, 117, 95, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#f0f5f3] text-gray-900 font-sans">
+    <header class="w-full bg-white/90 backdrop-blur-md border-b border-gray-200/50 fixed top-0 z-50 animate-slideDown">
+        <div class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-3">
+                <img src="/static/img/logo.png" alt="EZN" class="h-10 w-auto">
+                <span class="text-xl font-bold"><span class="text-brand-accent">EZ</span>N</span>
+            </a>
+            <div class="flex items-center gap-3">
+                <a href="/login" class="text-sm font-semibold text-gray-600 hover:text-brand-accent transition px-4 py-2 rounded-lg hover:bg-gray-50">Sign In</a>
+                <a href="/register" class="btn-hover rounded-xl bg-brand-accent px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-accentHover">Get Started</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-20">
+        <section class="hero-gradient min-h-screen flex items-center justify-center px-4 relative overflow-hidden">
+            <div class="absolute top-20 left-10 w-72 h-72 bg-brand-accent/5 rounded-full blur-3xl animate-pulseGlow"></div>
+            <div class="absolute bottom-20 right-10 w-96 h-96 bg-green-200/10 rounded-full blur-3xl animate-pulseGlow" style="animation-delay: 1.5s;"></div>
+            
+            <div class="max-w-5xl w-full text-center relative z-10 animate-fadeInUp">
+                <div class="inline-flex items-center gap-2.5 rounded-full border border-brand-accent/20 bg-white/80 backdrop-blur-sm px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-brand-accent shadow-sm mb-8">
+                    <span class="flex h-2 w-2 relative">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-accent opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-accent"></span>
+                    </span>
+                    Ethiopia's Sign Language AI
+                </div>
+
+                <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6">
+                    Breaking Barriers <br class="hidden sm:inline">
+                    <span class="text-brand-accent">Through AI.</span>
+                </h1>
+
+                <p class="max-w-2xl mx-auto text-gray-600 font-medium text-lg leading-relaxed mb-12">
+                    Real-time Ethiopian Sign Language translation for banks, hospitals, and government services. 
+                    Empowering over 1 million Deaf Ethiopians.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto mb-12">
+                    <div class="feature-card bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-gray-100/50 text-center">
+                        <div class="w-14 h-14 bg-brand-accent/10 rounded-2xl flex items-center justify-center text-2xl text-brand-accent mx-auto mb-4">
+                            <i class="fas fa-hand-peace"></i>
+                        </div>
+                        <h3 class="text-lg font-bold">EthSL Translation</h3>
+                        <p class="text-sm text-gray-500 mt-1">Real-time sign language to speech</p>
+                    </div>
+                    <div class="feature-card bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-gray-100/50 text-center">
+                        <div class="w-14 h-14 bg-brand-accent/10 rounded-2xl flex items-center justify-center text-2xl text-brand-accent mx-auto mb-4">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <h3 class="text-lg font-bold">Institutional Ready</h3>
+                        <p class="text-sm text-gray-500 mt-1">Banks, hospitals & government</p>
+                    </div>
+                    <div class="feature-card bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-gray-100/50 text-center">
+                        <div class="w-14 h-14 bg-brand-accent/10 rounded-2xl flex items-center justify-center text-2xl text-brand-accent mx-auto mb-4">
+                            <i class="fas fa-globe-africa"></i>
+                        </div>
+                        <h3 class="text-lg font-bold">3 Languages</h3>
+                        <p class="text-sm text-gray-500 mt-1">Amharic · Afaan Oromoo · English</p>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-3xl p-8 shadow-xl max-w-2xl mx-auto">
+                    <div class="flex items-center justify-between gap-4 flex-wrap">
+                        <div class="flex items-center gap-4">
+                            <div class="flex -space-x-2">
+                                <div class="w-10 h-10 rounded-full border-2 border-white bg-brand-accent/20 flex items-center justify-center text-sm font-bold text-brand-accent">A</div>
+                                <div class="w-10 h-10 rounded-full border-2 border-white bg-brand-accent/20 flex items-center justify-center text-sm font-bold text-brand-accent">B</div>
+                                <div class="w-10 h-10 rounded-full border-2 border-white bg-brand-accent/20 flex items-center justify-center text-sm font-bold text-brand-accent">C</div>
+                                <div class="w-10 h-10 rounded-full border-2 border-white bg-brand-accent/20 flex items-center justify-center text-sm font-bold text-brand-accent">+</div>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-gray-700">1M+ users</p>
+                                <p class="text-xs text-gray-400">And growing</p>
+                            </div>
+                        </div>
+                        <a href="/register" class="btn-hover flex-1 sm:flex-none bg-brand-accent hover:bg-brand-accentHover text-white text-sm font-bold px-8 py-3.5 rounded-xl transition-all">
+                            <i class="fas fa-hand-peace mr-2"></i> Join EZN
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="w-full border-t border-gray-200/50 py-6 bg-white/80 backdrop-blur-sm">
+        <div class="mx-auto max-w-7xl px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-gray-500">
+            <p>&copy; 2026 EZN · Ethiopian Sign Language AI</p>
+            <div class="flex items-center gap-1.5 text-brand-accent bg-brand-accent/5 px-3 py-1 rounded-full border border-brand-accent/10">
+                <i class="fas fa-earth-africa text-xs"></i>
+                <span>Built for Ethiopia</span>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
