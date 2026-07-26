@@ -1,0 +1,25 @@
+{% macro render_flashes() %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="mb-5 space-y-3">
+                {% for category, message in messages %}
+                    {% set styles = {
+                        'success': 'border-brand-accent/40 bg-brand-accent/10 text-emerald-200',
+                        'error': 'border-red-500/40 bg-red-500/10 text-red-200',
+                        'warning': 'border-amber-500/40 bg-amber-500/10 text-amber-200',
+                        'info': 'border-sky-500/40 bg-sky-500/10 text-sky-200'
+                    } %}
+                    {% set icons = {
+                        'success': 'fa-check-circle',
+                        'error': 'fa-exclamation-circle',
+                        'warning': 'fa-exclamation-triangle',
+                        'info': 'fa-info-circle'
+                    } %}
+                    <div class="animate-fadeUp rounded-2xl border px-4 py-3 text-sm {{ styles.get(category, styles.info) }}">
+                        <i class="fas {{ icons.get(category, icons.info) }} mr-2"></i>{{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+{% endmacro %}

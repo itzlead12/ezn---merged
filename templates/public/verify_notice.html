@@ -1,0 +1,41 @@
+{% extends "base_auth.html" %}
+{% block title %}Verify email — EZN{% endblock %}
+{% block heading %}
+    <h1 class="mt-6 text-3xl font-bold tracking-tight">Check your inbox</h1>
+    <p class="mt-2 text-sm text-brand-muted">
+        {% if email %}
+            We sent a verification link to <span class="text-brand-ink font-medium">{{ email }}</span>
+        {% else %}
+            Confirm your email to unlock EZN
+        {% endif %}
+    </p>
+{% endblock %}
+{% block content %}
+    <div class="glass rounded-3xl p-6 text-center">
+        <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-accent/15 text-brand-accent">
+            <i class="fas fa-envelope-open-text text-xl"></i>
+        </div>
+        <p class="text-sm text-gray-700 leading-relaxed">
+            The link expires in <span class="text-brand-ink font-medium">30 minutes</span>.
+            After verifying, you'll land on your dashboard.
+        </p>
+
+        <form method="POST" action="{{ url_for('auth.resend_verification') }}" class="mt-6 space-y-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if not email %}
+            <input type="email" name="email" required placeholder="your@email.com"
+                   class="input-dark w-full rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm text-brand-ink outline-none placeholder:text-gray-400">
+            {% endif %}
+            <button type="submit" class="btn-primary w-full rounded-2xl bg-brand-accent px-4 py-3.5 text-sm font-semibold text-brand-ink hover:bg-brand-accentHover">
+                Resend verification email
+            </button>
+        </form>
+    </div>
+
+    <p class="mt-6 text-center text-sm text-brand-muted">
+        <a href="{{ url_for('auth.login') }}" class="font-semibold text-brand-accent hover:text-emerald-300 transition">Back to sign in</a>
+        {% if current_user %}
+            · <a href="{{ url_for('auth.logout') }}" class="text-gray-500 hover:text-gray-700">Sign out</a>
+        {% endif %}
+    </p>
+{% endblock %}

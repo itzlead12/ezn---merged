@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fayda — Identity verification · EZN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+    <script>
+        tailwind.config = {
+            theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] } } }
+        }
+    </script>
+    <style>
+        @keyframes spinSlow { to { transform: rotate(360deg); } }
+        .otp-spinner { animation: spinSlow 0.8s linear infinite; }
+    </style>
+</head>
+<body class="min-h-screen bg-[#f3f4f6] text-[#1e2421] font-sans antialiased flex flex-col justify-between">
+    <header class="bg-white py-4 px-6 sm:px-12 flex justify-between items-center shadow-sm border-b border-stone-200">
+        <div class="flex items-center gap-3">
+            <img src="{{ url_for('static', filename='img/fayda.png') }}" alt="Fayda" class="h-8 w-auto rounded-lg"
+                 onerror="this.src='{{ url_for('static', filename='img/fayda.svg') }}'">
+            <span class="h-6 w-[1px] bg-stone-200"></span>
+            <span class="text-[10px] font-bold text-stone-400 uppercase tracking-widest">National ID verify</span>
+        </div>
+        <div class="text-[10px] font-semibold text-stone-500 flex items-center gap-2">
+            <i class="fa-solid fa-shield-halved text-[#0B3D2E]"></i> Secure identity
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-8 grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-6">
+        <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 flex flex-col justify-between space-y-6">
+            <div class="space-y-5">
+                <div class="flex items-center gap-3">
+                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="EZN" class="h-10 w-10 rounded-lg object-cover">
+                    <div>
+                        <h2 class="text-sm font-black">EZN · ዕዝን</h2>
+                        <p class="text-[10px] font-semibold text-stone-400">Fayda e-KYC</p>
+                    </div>
+                </div>
+                <hr class="border-stone-200">
+                <div class="space-y-3">
+                    <div>
+                        <p class="text-[9px] font-bold text-stone-400 uppercase tracking-wider">Service</p>
+                        <p class="text-xs font-black text-stone-700">Fayda digital ID verification</p>
+                    </div>
+                    <div>
+                        <p class="text-[9px] font-bold text-stone-400 uppercase tracking-wider">Account</p>
+                        <p class="text-xs font-bold text-stone-600">{{ user.email }}</p>
+                    </div>
+                    {% if pending_masked %}
+                    <div>
+                        <p class="text-[9px] font-bold text-stone-400 uppercase tracking-wider">Pending Fayda ID</p>
+                        <p class="text-xs font-black text-[#0B3D2E]">{{ pending_masked }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="rounded-2xl p-4 border border-[#0B3D2E]/15 bg-[#0B3D2E]/5">
+                <img src="{{ url_for('static', filename='img/fayda.png') }}" alt="Fayda" class="h-8 mb-2 rounded"
+                     onerror="this.src='{{ url_for('static', filename='img/fayda.svg') }}'">
+                <p class="text-[10px] font-black uppercase text-[#0B3D2E] tracking-wider">Trusted identity</p>
+                <p class="mt-1 text-xs font-semibold text-stone-600">Required before Telebirr payments and calling.</p>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-6 py-4 border-b border-stone-200 bg-stone-50 flex items-center gap-2">
+                <i class="fa-solid fa-id-card text-[#0B3D2E]"></i>
+                <span class="text-xs font-black uppercase tracking-wider text-[#0B3D2E]">
+                    {% if step == 'otp' %}Confirm OTP{% else %}Enter Fayda ID{% endif %}
+                </span>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-5 flex-1 flex flex-col justify-center max-w-md mx-auto w-full">
+                <div class="text-center space-y-1.5">
+                    <img src="{{ url_for('static', filename='img/fayda.png') }}" alt="Fayda" class="h-9 mx-auto rounded-lg mb-1"
+                         onerror="this.src='{{ url_for('static', filename='img/fayda.svg') }}'">
+                    <h3 class="text-base font-black text-stone-800">
+                        {% if step == 'otp' %}Enter verification code{% else %}Verify with Fayda{% endif %}
+                    </h3>
+                    <p class="text-xs font-semibold text-stone-500">
+                        {% if step == 'otp' %}Demo OTP is <span class="font-black">123456</span>{% else %}12-digit Fayda ID starting with 8{% endif %}
+                    </p>
+                </div>
+
+                <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-800 space-y-1">
+                    <p class="font-bold">Demo simulator</p>
+                    <p>This is a mock Fayda flow. After submitting your ID, confirm with OTP <strong>123456</strong>.</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="rounded-xl border px-4 py-3 text-xs font-semibold
+                                {% if category == 'error' %}border-red-200 bg-red-50 text-red-700
+                                {% elif category == 'success' %}border-emerald-200 bg-emerald-50 text-emerald-800
+                                {% else %}border-stone-200 bg-stone-50 text-stone-600{% endif %}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% if step == 'start' %}
+                <form method="POST" class="space-y-4">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="step" value="start">
+                    <label class="block space-y-1.5">
+                        <span class="text-xs font-black uppercase tracking-wider text-stone-500">Fayda ID</span>
+                        <input type="text" name="fayda_id" required inputmode="numeric" pattern="8[0-9]{11}" maxlength="12"
+                               value="{{ fayda_id or '' }}"
+                               placeholder="8xxxxxxxxxxx"
+                               class="w-full rounded-xl border border-stone-300 bg-stone-50 px-4 py-3 text-sm font-semibold tracking-widest outline-none transition focus:border-[#0B3D2E] focus:ring-4 focus:ring-[#0B3D2E]/10">
+                    </label>
+                    <button type="submit" class="w-full rounded-xl bg-[#0B3D2E] hover:bg-[#072a20] text-white font-black text-sm py-3.5 px-4 shadow-sm transition">
+                        Send OTP
+                    </button>
+                </form>
+                {% else %}
+                <form method="POST" id="otp-form" class="space-y-4">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="step" value="confirm">
+                    <label class="block space-y-1.5">
+                        <span class="text-xs font-black uppercase tracking-wider text-stone-500">One-time password</span>
+                        <div class="grid grid-cols-[1fr_auto] gap-3">
+                            <input type="text" name="otp" id="otp-input" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+                                   placeholder="6-digit code" autocomplete="one-time-code"
+                                   class="rounded-xl border border-stone-300 bg-stone-50 px-4 py-3 text-sm font-semibold tracking-[0.25em] outline-none transition focus:border-[#0B3D2E] focus:ring-4 focus:ring-[#0B3D2E]/10">
+                            <button type="button" onclick="document.getElementById('otp-input').value='123456'" class="rounded-xl border border-[#0B3D2E] text-[#0B3D2E] px-4 py-3 text-xs font-black hover:bg-[#0B3D2E]/5 transition-all">
+                                Prefill
+                            </button>
+                        </div>
+                    </label>
+                    <button type="submit" id="otp-submit" class="w-full rounded-xl bg-[#0B3D2E] hover:bg-[#072a20] text-white font-black text-sm py-3.5 px-4 shadow-sm transition disabled:opacity-80">
+                        <span id="otp-btn-label">Verify Fayda</span>
+                        <span id="otp-btn-loading" class="hidden items-center justify-center gap-2"><i class="fas fa-circle-notch otp-spinner"></i> Verifying…</span>
+                    </button>
+                </form>
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="step" value="restart">
+                    <button type="submit" class="w-full text-xs font-bold text-stone-500 hover:text-[#0B3D2E]">Use a different Fayda ID</button>
+                </form>
+                {% endif %}
+
+                <a href="{{ url_for('verification.hub') }}" class="block text-center text-xs font-bold text-stone-500 hover:text-[#0B3D2E]">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Back to verification
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-stone-800 text-stone-400 py-6 px-6 text-center text-xs border-t border-stone-700">
+        <p>Powered by Fayda · Mock identity verification for EZN demo</p>
+        <p class="mt-1 text-stone-500">No real national ID lookup is performed in this environment.</p>
+    </footer>
+
+    {% if step == 'otp' %}
+    <script>
+    (function () {
+        const form = document.getElementById('otp-form');
+        const submitBtn = document.getElementById('otp-submit');
+        const label = document.getElementById('otp-btn-label');
+        const loading = document.getElementById('otp-btn-loading');
+        let submitting = false;
+        form.addEventListener('submit', function (event) {
+            if (submitting) return;
+            event.preventDefault();
+            submitting = true;
+            submitBtn.disabled = true;
+            label.classList.add('hidden');
+            loading.classList.remove('hidden');
+            loading.classList.add('inline-flex');
+            setTimeout(function () { form.submit(); }, 3000);
+        });
+    })();
+    </script>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,73 @@
+{% extends "layouts/app_base.html" %}
+{% block title %}Billing — EZN{% endblock %}
+{% block content %}
+<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold tracking-tight">Billing</h1>
+        <p class="mt-2 text-sm text-gray-400">Subscription and usage history</p>
+    </div>
+    <a href="{{ url_for('subscriptions.packages') }}"
+       class="btn-primary inline-flex w-fit items-center rounded-2xl bg-brand-accent px-4 py-2.5 text-sm font-semibold hover:bg-brand-accentHover">
+        Buy minutes
+    </a>
+</div>
+
+<div class="mb-6 grid gap-4 sm:grid-cols-3">
+    <div class="glass rounded-3xl p-5">
+        <p class="text-xs uppercase tracking-wider text-gray-500">Balance</p>
+        <p class="mt-2 text-2xl font-bold text-brand-accent">{{ user.remaining_minutes }} min</p>
+    </div>
+    <div class="glass rounded-3xl p-5">
+        <p class="text-xs uppercase tracking-wider text-gray-500">Plan</p>
+        <p class="mt-2 text-xl font-semibold">{{ user.subscription_plan or 'None' }}</p>
+    </div>
+    <div class="glass rounded-3xl p-5">
+        <p class="text-xs uppercase tracking-wider text-gray-500">Plan window</p>
+        <p class="mt-2 text-sm font-medium">{{ user.subscription_expires_at[:10] if user.subscription_expires_at else '—' }}</p>
+        <p class="mt-1 text-xs text-gray-500">Minutes do not expire in this demo</p>
+    </div>
+</div>
+
+<div class="glass rounded-3xl overflow-hidden">
+    {% if transactions %}
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead class="border-b border-brand-border text-xs uppercase tracking-wider text-gray-500">
+                <tr>
+                    <th class="px-5 py-3 font-medium">Date</th>
+                    <th class="px-5 py-3 font-medium">Type</th>
+                    <th class="px-5 py-3 font-medium">Details</th>
+                    <th class="px-5 py-3 font-medium text-right">Amount</th>
+                    <th class="px-5 py-3 font-medium text-right">Minutes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                <tr class="border-b border-brand-border/60 last:border-0">
+                    <td class="px-5 py-3.5 text-gray-400 whitespace-nowrap">{{ tx.created_at[:16] }}</td>
+                    <td class="px-5 py-3.5 capitalize">{{ tx.type }}</td>
+                    <td class="px-5 py-3.5">
+                        <p class="text-gray-200">{{ tx.description }}</p>
+                        <p class="mt-0.5 text-xs text-gray-500">{{ tx.reference }} · {{ tx.status }}</p>
+                    </td>
+                    <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                        {% if tx.amount %}{{ "{:,.0f}".format(tx.amount) }} ETB{% else %}—{% endif %}
+                    </td>
+                    <td class="px-5 py-3.5 text-right font-semibold {% if tx.type == 'usage' %}text-amber-200{% else %}text-brand-accent{% endif %}">
+                        {% if tx.minutes %}
+                            {% if tx.type == 'usage' %}−{{ tx.minutes }}{% else %}+{{ tx.minutes }}{% endif %}
+                        {% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="px-5 py-12 text-center text-sm text-gray-500">
+        No transactions yet.
+        <a href="{{ url_for('subscriptions.packages') }}" class="text-brand-accent font-medium">Buy your first package</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

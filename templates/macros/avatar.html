@@ -1,0 +1,15 @@
+{% macro avatar_circle(url, initials, size='lg') -%}
+{%- set size_class = {
+    'sm': 'h-10 w-10 text-sm',
+    'md': 'h-16 w-16 text-lg',
+    'lg': 'h-24 w-24 text-2xl',
+    'xl': 'h-28 w-28 text-3xl'
+}[size] -%}
+{%- if url -%}
+<img src="{{ url }}" alt="Profile photo"
+     class="{{ size_class }} rounded-full object-cover border border-brand-border bg-brand-surface shadow-sm">
+{%- else -%}
+<div class="{{ size_class }} rounded-full border border-brand-accent/30 bg-brand-accent/10 flex items-center justify-center font-semibold text-brand-accent"
+     aria-hidden="true">{{ initials }}</div>
+{%- endif -%}
+{%- endmacro %}

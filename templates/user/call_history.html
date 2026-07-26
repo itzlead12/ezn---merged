@@ -1,0 +1,65 @@
+{% extends "layouts/app_base.html" %}
+{% block title %}Call history — EZN{% endblock %}
+{% block content %}
+<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold tracking-tight">Call history</h1>
+        <p class="mt-2 text-sm text-gray-400">Past video sessions and minutes used</p>
+    </div>
+    <a href="{{ url_for('contacts.list_contacts') }}"
+       class="btn-primary inline-flex w-fit items-center rounded-2xl bg-brand-accent px-4 py-2.5 text-sm font-semibold hover:bg-brand-accentHover">
+        New call
+    </a>
+</div>
+
+<div class="glass rounded-3xl overflow-hidden">
+    {% if calls %}
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead class="border-b border-brand-border text-xs uppercase tracking-wider text-gray-500">
+                <tr>
+                    <th class="px-5 py-3 font-medium">When</th>
+                    <th class="px-5 py-3 font-medium">With</th>
+                    <th class="px-5 py-3 font-medium">Direction</th>
+                    <th class="px-5 py-3 font-medium">Status</th>
+                    <th class="px-5 py-3 font-medium text-right">Duration</th>
+                    <th class="px-5 py-3 font-medium text-right">Minutes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in calls %}
+                {% set outgoing = c.caller_id == user.id %}
+                {% set other_name = c.receiver_name if outgoing else c.caller_name %}
+                {% set other_user = c.receiver_username if outgoing else c.caller_username %}
+                <tr class="border-b border-brand-border/60 last:border-0">
+                    <td class="px-5 py-3.5 text-gray-400 whitespace-nowrap">{{ c.started_at[:16] }}</td>
+                    <td class="px-5 py-3.5">
+                        <p class="font-medium">{{ other_name }}</p>
+                        <p class="text-xs text-gray-500">@{{ other_user or '—' }}</p>
+                    </td>
+                    <td class="px-5 py-3.5 text-gray-300">{{ 'Outgoing' if outgoing else 'Incoming' }}</td>
+                    <td class="px-5 py-3.5">
+                        <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize
+                            {% if c.status == 'completed' %}border-brand-accent/40 bg-brand-accent/10 text-emerald-200
+                            {% elif c.status == 'ongoing' %}border-amber-500/30 bg-amber-500/10 text-amber-100
+                            {% else %}border-white/10 bg-white/5 text-gray-400{% endif %}">
+                            {{ c.status }}
+                        </span>
+                    </td>
+                    <td class="px-5 py-3.5 text-right">{{ c.duration_minutes }} min</td>
+                    <td class="px-5 py-3.5 text-right font-semibold {% if outgoing and c.minutes_deducted %}text-brand-accent{% else %}text-gray-500{% endif %}">
+                        {% if outgoing and c.minutes_deducted %}−{{ c.minutes_deducted }}{% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="px-5 py-16 text-center text-sm text-gray-500">
+        No calls yet.
+        <a href="{{ url_for('contacts.list_contacts') }}" class="text-brand-accent font-medium">Call a contact</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "layouts/app_base.html" %}
+{% from "macros/avatar.html" import avatar_circle %}
+{% block title %}Contacts — EZN{% endblock %}
+{% block content %}
+<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold tracking-tight">Contacts</h1>
+        <p class="mt-2 text-sm text-gray-400">Find people on EZN and start a translation call</p>
+    </div>
+    <p class="text-sm text-gray-500">
+        {{ result.total }} user{% if result.total != 1 %}s{% endif %}
+    </p>
+</div>
+
+<form method="GET" action="{{ url_for('contacts.list_contacts') }}" class="mb-6 flex flex-col gap-3 sm:flex-row">
+    <label class="relative flex-1">
+        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+        <input type="search" name="q" value="{{ result.query }}" placeholder="Search by name, username, or email"
+               class="input-dark w-full rounded-2xl border border-brand-border bg-brand-surface py-3 pl-11 pr-4 text-sm outline-none placeholder:text-gray-600">
+    </label>
+    <div class="flex gap-2">
+        <button type="submit" class="btn-primary rounded-2xl bg-brand-accent px-5 py-3 text-sm font-semibold hover:bg-brand-accentHover">
+            Search
+        </button>
+        {% if result.query %}
+        <a href="{{ url_for('contacts.list_contacts') }}"
+           class="rounded-2xl border border-brand-border px-4 py-3 text-sm font-semibold text-gray-300 transition hover:border-white/20">
+            Clear
+        </a>
+        {% endif %}
+    </div>
+</form>
+
+{% if not can_call %}
+<div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+    <i class="fas fa-info-circle mr-2"></i>
+    To place a call, finish
+    <a href="{{ url_for('verification.hub') }}" class="underline font-semibold">verification</a>
+    and
+    <a href="{{ url_for('subscriptions.packages') }}" class="underline font-semibold">buy minutes</a>.
+</div>
+{% endif %}
+
+{% if cards %}
+<div class="grid gap-3 sm:grid-cols-2">
+    {% for card in cards %}
+    {% set c = card.user %}
+    <article class="glass rounded-3xl p-4 flex items-center gap-4 transition hover:border-brand-accent/30">
+        {{ avatar_circle(card.avatar_url, card.initials, 'md') }}
+        <div class="min-w-0 flex-1">
+            <h2 class="font-semibold truncate">{{ c.full_name }}</h2>
+            <p class="text-sm text-gray-400 truncate">@{{ c.username or '—' }}</p>
+            <div class="mt-1.5 flex flex-wrap gap-1.5">
+                {% if c.fayda_verified %}
+                <span class="rounded-full border border-brand-accent/30 bg-brand-accent/10 px-2 py-0.5 text-[10px] font-medium text-emerald-200">Fayda</span>
+                {% endif %}
+                {% if c.telebirr_verified %}
+                <span class="rounded-full border border-brand-accent/30 bg-brand-accent/10 px-2 py-0.5 text-[10px] font-medium text-emerald-200">Telebirr</span>
+                {% endif %}
+            </div>
+        </div>
+        {% if can_call %}
+        <a href="{{ url_for('calls.start', user_id=c.id) }}"
+           class="btn-primary shrink-0 rounded-2xl bg-brand-accent px-4 py-2.5 text-sm font-semibold hover:bg-brand-accentHover">
+            <i class="fas fa-video mr-1.5"></i>Call
+        </a>
+        {% else %}
+        <span class="shrink-0 rounded-2xl border border-brand-border px-4 py-2.5 text-sm font-semibold text-gray-500 cursor-not-allowed"
+              title="Verify and subscribe to call">
+            <i class="fas fa-video mr-1.5"></i>Call
+        </span>
+        {% endif %}
+    </article>
+    {% endfor %}
+</div>
+
+{% if result.total_pages > 1 %}
+<nav class="mt-8 flex items-center justify-center gap-2 text-sm" aria-label="Pagination">
+    {% if result.has_prev %}
+    <a href="{{ url_for('contacts.list_contacts', q=result.query or none, page=result.page - 1) }}"
+       class="rounded-xl border border-brand-border px-3 py-2 text-gray-300 transition hover:border-brand-accent/40">
+        Previous
+    </a>
+    {% endif %}
+    <span class="px-3 py-2 text-gray-500">Page {{ result.page }} of {{ result.total_pages }}</span>
+    {% if result.has_next %}
+    <a href="{{ url_for('contacts.list_contacts', q=result.query or none, page=result.page + 1) }}"
+       class="rounded-xl border border-brand-border px-3 py-2 text-gray-300 transition hover:border-brand-accent/40">
+        Next
+    </a>
+    {% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+<div class="glass rounded-3xl px-6 py-16 text-center">
+    <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/5 text-gray-500">
+        <i class="fas fa-users text-xl"></i>
+    </div>
+    {% if result.query %}
+    <h2 class="text-lg font-semibold">No matches for “{{ result.query }}”</h2>
+    <p class="mt-2 text-sm text-gray-400">Try another name, username, or email.</p>
+    <a href="{{ url_for('contacts.list_contacts') }}" class="mt-5 inline-block text-sm font-semibold text-brand-accent">Clear search</a>
+    {% else %}
+    <h2 class="text-lg font-semibold">No contacts yet</h2>
+    <p class="mt-2 text-sm text-gray-400">When others join EZN, they’ll show up here.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

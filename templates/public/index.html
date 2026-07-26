@@ -1,182 +1,801 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EZN · Ethiopian Sign Language AI</title>
-    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>EZN (ዕዝን) — AI Sign Language Platform for Ethiopia</title>
+    <meta name="description" content="EZN translates Ethiopian Sign Language to text and speech in real time—built for schools, hospitals, government, and enterprises.">
+    <meta name="theme-color" content="#FAF7F2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="icon" type="image/png" href="/static/img/logo.png">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['"Google Sans"', 'Arial', 'sans-serif'] },
-                    colors: {
-                        brand: {
-                            accent: '#3b755f',
-                            accentHover: '#2d5a4a',
-                            light: '#f0f5f3'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-        }
-        .animate-float {
-            animation: float 6s ease-in-out infinite;
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fadeInUp {
-            animation: fadeInUp 0.8s ease-out forwards;
-        }
-        @keyframes pulseGlow {
-            0%, 100% { opacity: 0.6; }
-            50% { opacity: 1; }
-        }
-        .animate-pulseGlow {
-            animation: pulseGlow 3s ease-in-out infinite;
-        }
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-slideDown {
-            animation: slideDown 0.6s ease-out forwards;
-        }
-        .hero-gradient {
-            background: radial-gradient(ellipse at 20% 50%, rgba(59, 117, 95, 0.08) 0%, transparent 60%),
-                        radial-gradient(ellipse at 80% 50%, rgba(199, 232, 106, 0.06) 0%, transparent 60%),
-                        linear-gradient(180deg, #f0f5f3 0%, #ffffff 100%);
-        }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-        }
-        .btn-hover {
-            transition: all 0.3s ease;
-        }
-        .btn-hover:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(59, 117, 95, 0.3);
-        }
-        .feature-card {
-            transition: all 0.4s ease;
-        }
-        .feature-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 12px 40px rgba(59, 117, 95, 0.1);
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
 </head>
-<body class="min-h-screen bg-[#f0f5f3] text-gray-900 font-sans">
-    <header class="w-full bg-white/90 backdrop-blur-md border-b border-gray-200/50 fixed top-0 z-50 animate-slideDown">
-        <div class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
-            <a href="/" class="flex items-center gap-3">
-                <img src="/static/img/logo.png" alt="EZN" class="h-10 w-auto">
-                <span class="text-xl font-bold"><span class="text-brand-accent">EZ</span>N</span>
+<body class="landing">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="site-header" id="site-header">
+        <nav class="nav-wrap" aria-label="Primary">
+            <a href="#top" class="brand" aria-label="EZN home">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="" class="brand-mark">
+                <span>EZN <small>ዕዝን</small></span>
             </a>
-            <div class="flex items-center gap-3">
-                <a href="/login" class="text-sm font-semibold text-gray-600 hover:text-brand-accent transition px-4 py-2 rounded-lg hover:bg-gray-50">Sign In</a>
-                <a href="/register" class="btn-hover rounded-xl bg-brand-accent px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-accentHover">Get Started</a>
+
+            <div class="nav-desktop">
+                <a href="#features">Features</a>
+                <a href="#partners">Partners</a>
+                <a href="#sponsors">Sponsors</a>
+                <a href="#about">About</a>
+                <a href="#business">Pricing</a>
+                <a href="#faq">FAQ</a>
+                <a href="#contact">Contact</a>
             </div>
-        </div>
+
+            <div class="nav-actions">
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-sm">Login</a>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Get Started</a>
+            </div>
+
+            <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+                <span></span><span></span><span></span>
+            </button>
+        </nav>
     </header>
 
-    <main class="pt-20">
-        <section class="hero-gradient min-h-screen flex items-center justify-center px-4 relative overflow-hidden">
-            <div class="absolute top-20 left-10 w-72 h-72 bg-brand-accent/5 rounded-full blur-3xl animate-pulseGlow"></div>
-            <div class="absolute bottom-20 right-10 w-96 h-96 bg-green-200/10 rounded-full blur-3xl animate-pulseGlow" style="animation-delay: 1.5s;"></div>
-            
-            <div class="max-w-5xl w-full text-center relative z-10 animate-fadeInUp">
-                <div class="inline-flex items-center gap-2.5 rounded-full border border-brand-accent/20 bg-white/80 backdrop-blur-sm px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-brand-accent shadow-sm mb-8">
-                    <span class="flex h-2 w-2 relative">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-accent opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-accent"></span>
-                    </span>
-                    Ethiopia's Sign Language AI
-                </div>
+    <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+    <aside class="sidebar" id="sidebar" aria-label="Mobile sidebar">
+        <div class="sidebar-head">
+            <a href="#top" class="brand">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="" class="brand-mark">
+                <span>EZN</span>
+            </a>
+            <button type="button" id="sidebar-close" class="btn btn-outline btn-sm" aria-label="Close menu">Close</button>
+        </div>
+        <div class="sidebar-links">
+            <a href="#features">Features</a>
+            <a href="#partners">Partners</a>
+            <a href="#sponsors">Sponsors</a>
+            <a href="#about">About</a>
+            <a href="#business">Pricing</a>
+            <a href="#team">Team</a>
+            <a href="#faq">FAQ</a>
+            <a href="#contact">Contact</a>
+        </div>
+        <div class="sidebar-cta">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline">Login</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get Started</a>
+        </div>
+    </aside>
 
-                <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6">
-                    Breaking Barriers <br class="hidden sm:inline">
-                    <span class="text-brand-accent">Through AI.</span>
-                </h1>
-
-                <p class="max-w-2xl mx-auto text-gray-600 font-medium text-lg leading-relaxed mb-12">
-                    Real-time Ethiopian Sign Language translation for banks, hospitals, and government services. 
-                    Empowering over 1 million Deaf Ethiopians.
-                </p>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto mb-12">
-                    <div class="feature-card bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-gray-100/50 text-center">
-                        <div class="w-14 h-14 bg-brand-accent/10 rounded-2xl flex items-center justify-center text-2xl text-brand-accent mx-auto mb-4">
-                            <i class="fas fa-hand-peace"></i>
-                        </div>
-                        <h3 class="text-lg font-bold">EthSL Translation</h3>
-                        <p class="text-sm text-gray-500 mt-1">Real-time sign language to speech</p>
-                    </div>
-                    <div class="feature-card bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-gray-100/50 text-center">
-                        <div class="w-14 h-14 bg-brand-accent/10 rounded-2xl flex items-center justify-center text-2xl text-brand-accent mx-auto mb-4">
-                            <i class="fas fa-building"></i>
-                        </div>
-                        <h3 class="text-lg font-bold">Institutional Ready</h3>
-                        <p class="text-sm text-gray-500 mt-1">Banks, hospitals & government</p>
-                    </div>
-                    <div class="feature-card bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-gray-100/50 text-center">
-                        <div class="w-14 h-14 bg-brand-accent/10 rounded-2xl flex items-center justify-center text-2xl text-brand-accent mx-auto mb-4">
-                            <i class="fas fa-globe-africa"></i>
-                        </div>
-                        <h3 class="text-lg font-bold">3 Languages</h3>
-                        <p class="text-sm text-gray-500 mt-1">Amharic · Afaan Oromoo · English</p>
+    <main id="main-content">
+        <!-- HERO -->
+        <section class="hero" id="top">
+            <div class="container hero-grid">
+                <div class="reveal">
+                    <div class="eyebrow"><span class="pulse-dot"></span> AI Powered Accessibility</div>
+                    <h1 class="hero-heading">
+                        Breaking communication barriers <span class="gradient-text">with AI.</span>
+                    </h1>
+                    <p class="hero-lead">
+                        EZN (ዕዝን) turns Ethiopian Sign Language into clear text and natural speech in real time—
+                        so Deaf and hearing people can learn, meet, and work together without limits.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get Started</a>
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-ghost">Sign in</a>
                     </div>
                 </div>
 
-                <div class="glass-card rounded-3xl p-8 shadow-xl max-w-2xl mx-auto">
-                    <div class="flex items-center justify-between gap-4 flex-wrap">
-                        <div class="flex items-center gap-4">
-                            <div class="flex -space-x-2">
-                                <div class="w-10 h-10 rounded-full border-2 border-white bg-brand-accent/20 flex items-center justify-center text-sm font-bold text-brand-accent">A</div>
-                                <div class="w-10 h-10 rounded-full border-2 border-white bg-brand-accent/20 flex items-center justify-center text-sm font-bold text-brand-accent">B</div>
-                                <div class="w-10 h-10 rounded-full border-2 border-white bg-brand-accent/20 flex items-center justify-center text-sm font-bold text-brand-accent">C</div>
-                                <div class="w-10 h-10 rounded-full border-2 border-white bg-brand-accent/20 flex items-center justify-center text-sm font-bold text-brand-accent">+</div>
+                <div class="showcase reveal" style="--delay:160ms" data-parallax>
+                    <div class="browser">
+                        <div class="browser-bar">
+                            <div class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                            <div class="browser-url"><i class="fa-solid fa-lock"></i> app.ezn.ai</div>
+                        </div>
+                        <div class="browser-body browser-body-media">
+                            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="EZN — Ethiopian Sign Language platform" class="hero-frame-img">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJECT PARTNERS STRIP -->
+        <section class="partners-strip" aria-label="Project partners">
+            <div class="container">
+                <p class="partners-strip-label reveal">Built on Ethiopia’s digital rails</p>
+                <div class="partners-marquee reveal" style="--delay:80ms">
+                    <div class="partners-track">
+                        {% set partner_strip = [
+                            ('img/fayda.png', 'Fayda', ''),
+                            ('img/telebirr.png', 'telebirr', ''),
+                            ('img/mint.png', 'MiNT', ''),
+                            ('img/partners/ethio-telecom.png', 'ethio telecom', '')
+                        ] %}
+                        {% for pass in [0, 1] %}
+                            {% for src, alt, extra in partner_strip %}
+                            <div class="partner-logo {{ extra }}"{% if pass == 1 %} aria-hidden="true"{% endif %}>
+                                <img src="{{ url_for('static', filename=src) }}" alt="{% if pass == 0 %}{{ alt }}{% endif %}">
                             </div>
-                            <div>
-                                <p class="text-sm font-bold text-gray-700">1M+ users</p>
-                                <p class="text-xs text-gray-400">And growing</p>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROBLEM → SOLUTION -->
+        <section class="section section-alt" id="problem">
+            <div class="container">
+                <div class="text-center reveal">
+                    <p class="eyebrow" style="justify-content:center">Why EZN exists</p>
+                    <h2 class="section-title">From communication gaps to instant EthSL access.</h2>
+                    <p class="section-lead">
+                        The barrier is real—and so is the fix. One platform turns signs into text and speech
+                        so hospitals, schools, and teams don’t wait on scarce interpreters.
+                    </p>
+                </div>
+
+                <div class="ps-compare reveal" style="--delay:80ms">
+                    <article class="ps-col ps-problem">
+                        <div class="ps-kicker">
+                            <span class="ps-dot problem"></span>
+                            The problem
+                        </div>
+                        <h3>Communication still breaks when EthSL isn’t understood.</h3>
+                        <p>
+                            Interpreters are scarce, appointments slip, and classrooms leave Deaf students behind.
+                            Ethiopia needs technology built for EthSL—not a one-size-fits-all import.
+                        </p>
+                        <ul class="ps-list">
+                            <li>
+                                <strong>1M+</strong>
+                                <span>Deaf and hard-of-hearing people navigating services without reliable interpretation</span>
+                            </li>
+                            <li>
+                                <strong>Scarce</strong>
+                                <span>Certified EthSL interpreters can’t cover hospitals, banks, and schools at scale</span>
+                            </li>
+                            <li>
+                                <strong>Delayed</strong>
+                                <span>People need answers now—not after booking help days later</span>
+                            </li>
+                        </ul>
+                    </article>
+
+                    <div class="ps-bridge" aria-hidden="true">
+                        <span class="ps-bridge-line"></span>
+                        <span class="ps-bridge-pill">EZN</span>
+                        <span class="ps-bridge-line"></span>
+                    </div>
+
+                    <article class="ps-col ps-solution" id="solution">
+                        <div class="ps-kicker">
+                            <span class="ps-dot solution"></span>
+                            The solution
+                        </div>
+                        <h3>EZN makes EthSL understandable—instantly.</h3>
+                        <p>
+                            Vision models read signs, translation speaks clearly, and meetings include everyone—
+                            with captions and Telebirr-ready credits built for Ethiopian networks.
+                        </p>
+                        <ul class="ps-list">
+                            <li>
+                                <strong>See</strong>
+                                <span>Pose + hand landmarks classified into EthSL labels in real time</span>
+                            </li>
+                            <li>
+                                <strong>Hear</strong>
+                                <span>Stable text overlays and speech so hearing colleagues stay in the loop</span>
+                            </li>
+                            <li>
+                                <strong>Meet</strong>
+                                <span>WebRTC calls with one-side sign translation and live captions</span>
+                            </li>
+                        </ul>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-primary ps-cta">Start free</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURES -->
+        <section class="section section-alt" id="features">
+            <div class="container">
+                <div class="text-center reveal">
+                    <p class="eyebrow" style="justify-content:center">Features</p>
+                    <h2 class="section-title">Product depth that feels production-ready.</h2>
+                    <p class="section-lead">Each capability is crafted for real institutions—not demo slides.</p>
+                </div>
+
+                <!-- Feature 1 -->
+                <div class="feature-block">
+                    <div class="feature-copy reveal">
+                        <p class="eyebrow">Computer vision</p>
+                        <h3>AI Sign Language Recognition</h3>
+                        <p>
+                            EZN tracks pose and hand landmarks in real time, classifies Ethiopian Sign Language in the
+                            call, then overlays text and speaks it so both sides stay in the conversation.
+                        </p>
+                        <ul>
+                            <li><i class="fa-solid fa-check"></i> Real-time landmark extraction with MediaPipe-class vision</li>
+                            <li><i class="fa-solid fa-check"></i> On-device + optional cloud inference paths</li>
+                            <li><i class="fa-solid fa-check"></i> Text overlay and speech synthesis in one flow</li>
+                        </ul>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-primary" style="margin-top:1.5rem">Try it in a call</a>
+                    </div>
+                    <div class="feature-visual reveal" style="--delay:100ms">
+                        <div class="browser feature-browser">
+                            <div class="browser-bar">
+                                <div class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                                <div class="browser-url"><i class="fa-solid fa-lock"></i> app.ezn.ai/translate</div>
+                            </div>
+                            <div class="browser-body browser-body-media">
+                                <figure class="feature-shot">
+                                    <img src="{{ url_for('static', filename='img/features/sign-recognition.png') }}"
+                                         alt="AI Sign Language Recognition"
+                                         onerror="this.closest('.feature-shot').classList.add('is-placeholder'); this.remove();">
+                                    <div class="feature-shot-ph" aria-hidden="true">
+                                        <strong>AI Sign Language Recognition</strong>
+                                        <span>sign-recognition.png</span>
+                                    </div>
+                                </figure>
                             </div>
                         </div>
-                        <a href="/register" class="btn-hover flex-1 sm:flex-none bg-brand-accent hover:bg-brand-accentHover text-white text-sm font-bold px-8 py-3.5 rounded-xl transition-all">
-                            <i class="fas fa-hand-peace mr-2"></i> Join EZN
-                        </a>
+                    </div>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-block reverse">
+                    <div class="feature-copy reveal">
+                        <p class="eyebrow">Two-way future</p>
+                        <h3>AI Avatar Translation</h3>
+                        <p>
+                            Speech and text can drive a signing avatar with live subtitles—so hearing colleagues can
+                            reply in a way Deaf users can see, not just read.
+                        </p>
+                        <ul>
+                            <li><i class="fa-solid fa-check"></i> Avatar preview with glass control panels</li>
+                            <li><i class="fa-solid fa-check"></i> Synchronized subtitles for clarity</li>
+                            <li><i class="fa-solid fa-check"></i> Roadmap-ready for full speech→sign delivery</li>
+                        </ul>
+                        <a href="#business" class="btn btn-primary" style="margin-top:1.5rem">See pricing</a>
+                    </div>
+                    <div class="feature-visual reveal" style="--delay:100ms">
+                        <div class="browser feature-browser">
+                            <div class="browser-bar">
+                                <div class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                                <div class="browser-url"><i class="fa-solid fa-lock"></i> app.ezn.ai/avatar</div>
+                            </div>
+                            <div class="browser-body browser-body-media">
+                                <figure class="feature-shot">
+                                    <img src="{{ url_for('static', filename='img/features/avatar.png') }}"
+                                         alt="AI Avatar Translation"
+                                         onerror="this.closest('.feature-shot').classList.add('is-placeholder'); this.remove();">
+                                    <div class="feature-shot-ph" aria-hidden="true">
+                                        <strong>AI Avatar Translation</strong>
+                                        <span>avatar.png</span>
+                                    </div>
+                                </figure>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-block">
+                    <div class="feature-copy reveal">
+                        <p class="eyebrow">Collaboration</p>
+                        <h3>Video Meetings</h3>
+                        <p>
+                            WebRTC calls with interpreter mode, live captions, and one-side sign translation—so hybrid
+                            teams stay aligned without waiting for a human interpreter to join every meeting.
+                        </p>
+                        <ul>
+                            <li><i class="fa-solid fa-check"></i> HD video + crystal-clear audio</li>
+                            <li><i class="fa-solid fa-check"></i> Live captions for every participant</li>
+                            <li><i class="fa-solid fa-check"></i> Sign translation toggle for one side of the call</li>
+                        </ul>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-outline" style="margin-top:1.5rem">Join a call</a>
+                    </div>
+                    <div class="feature-visual reveal" style="--delay:100ms">
+                        <div class="browser feature-browser">
+                            <div class="browser-bar">
+                                <div class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                                <div class="browser-url"><i class="fa-solid fa-lock"></i> app.ezn.ai/calls</div>
+                            </div>
+                            <div class="browser-body browser-body-media">
+                                <figure class="feature-shot">
+                                    <img src="{{ url_for('static', filename='img/features/meetings.png') }}"
+                                         alt="Video Meetings"
+                                         onerror="this.closest('.feature-shot').classList.add('is-placeholder'); this.remove();">
+                                    <div class="feature-shot-ph" aria-hidden="true">
+                                        <strong>Video Meetings</strong>
+                                        <span>meetings.png</span>
+                                    </div>
+                                </figure>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-block reverse">
+                    <div class="feature-copy reveal">
+                        <p class="eyebrow">Institutions</p>
+                        <h3>Analytics Dashboard</h3>
+                        <p>
+                            Operators see usage, accessibility coverage, and session quality—so hospitals, schools, and
+                            agencies can prove impact and plan capacity.
+                        </p>
+                        <ul>
+                            <li><i class="fa-solid fa-check"></i> Accessibility reports for leadership</li>
+                            <li><i class="fa-solid fa-check"></i> Institution-level usage insights</li>
+                            <li><i class="fa-solid fa-check"></i> Minute and credit consumption trends</li>
+                        </ul>
+                        <a href="#business" class="btn btn-primary" style="margin-top:1.5rem">Explore enterprise</a>
+                    </div>
+                    <div class="feature-visual reveal" style="--delay:100ms">
+                        <div class="browser feature-browser">
+                            <div class="browser-bar">
+                                <div class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                                <div class="browser-url"><i class="fa-solid fa-lock"></i> app.ezn.ai/analytics</div>
+                            </div>
+                            <div class="browser-body browser-body-media">
+                                <figure class="feature-shot">
+                                    <img src="{{ url_for('static', filename='img/features/analytics.png') }}"
+                                         alt="Analytics Dashboard"
+                                         onerror="this.closest('.feature-shot').classList.add('is-placeholder'); this.remove();">
+                                    <div class="feature-shot-ph" aria-hidden="true">
+                                        <strong>Analytics Dashboard</strong>
+                                        <span>analytics.png</span>
+                                    </div>
+                                </figure>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section class="section" id="about">
+            <div class="container about-grid">
+                <div class="feature-visual reveal">
+                    <div class="phone-frame" aria-label="Mobile preview">
+                        <div class="phone-frame-bezel">
+                            <div class="phone-frame-notch" aria-hidden="true"></div>
+                            <div class="phone-frame-screen">
+                                <img src="{{ url_for('static', filename='img/features/screen.png') }}"
+                                     alt="EZN mobile screen"
+                                     onerror="this.closest('.phone-frame-screen').classList.add('is-placeholder'); this.remove();">
+                                <div class="phone-frame-ph" aria-hidden="true">
+                                    <strong>Mobile screen</strong>
+                                    <span>screen.png</span>
+                                </div>
+                            </div>
+                            <div class="phone-frame-bar" aria-hidden="true"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="reveal" style="--delay:100ms">
+                    <p class="eyebrow">About</p>
+                    <h2 class="section-title">What is EZN?</h2>
+                    <p class="section-lead" style="max-width:none">
+                        EZN means “ear” in Ge’ez—a promise that every signed message can be heard.
+                        We build AI that respects EthSL grammar, Ethiopian connectivity realities, and the dignity of
+                        people who have waited too long for equal access.
+                    </p>
+                    <p class="section-lead" style="max-width:none;margin-top:1rem">
+                        Our vision is simple: banks, hospitals, schools, and government offices where communication
+                        never depends on whether an interpreter happens to be free. AI closes that gap—with humans
+                        still in control.
+                    </p>
+                    <div class="mission-cards">
+                        <article class="card">
+                            <h4>Mission</h4>
+                            <p>Make EthSL communication instant, affordable, and dignified.</p>
+                        </article>
+                        <article class="card">
+                            <h4>Vision</h4>
+                            <p>Two-way accessibility as default infrastructure across Ethiopia.</p>
+                        </article>
+                        <article class="card">
+                            <h4>Impact</h4>
+                            <p>Fewer missed appointments. Stronger classrooms. Inclusive workplaces.</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJECT PARTNERS -->
+        <section class="section section-alt" id="partners">
+            <div class="container">
+                <div class="text-center reveal">
+                    <p class="eyebrow" style="justify-content:center">Project partners</p>
+                    <h2 class="section-title">Trusted rails for identity, payments, and connectivity.</h2>
+                    <p class="section-lead">
+                        These platforms power what EZN actually plugs into—verification, billing, and Ethiopia’s
+                        digital infrastructure—so the product stays real-world ready.
+                    </p>
+                </div>
+                <div class="partners-grid">
+                    <article class="card partner-card reveal">
+                        <div class="partner-card-logo">
+                            <img src="{{ url_for('static', filename='img/fayda.png') }}" alt="Fayda National ID">
+                        </div>
+                        <h3>Fayda</h3>
+                        <p>National digital ID verification so every account maps to a trusted Ethiopian identity.</p>
+                    </article>
+                    <article class="card partner-card reveal" style="--delay:60ms">
+                        <div class="partner-card-logo">
+                            <img src="{{ url_for('static', filename='img/telebirr.png') }}" alt="telebirr">
+                        </div>
+                        <h3>telebirr</h3>
+                        <p>Local payments and AI-minute packages—checkout that matches how Ethiopians already pay.</p>
+                    </article>
+                    <article class="card partner-card reveal" style="--delay:120ms">
+                        <div class="partner-card-logo">
+                            <img src="{{ url_for('static', filename='img/mint.png') }}" alt="Ministry of Innovation and Technology">
+                        </div>
+                        <h3>MiNT</h3>
+                        <p>Aligned with Ethiopia’s innovation agenda for inclusive, tech-first public services.</p>
+                    </article>
+                    <article class="card partner-card reveal" style="--delay:180ms">
+                        <div class="partner-card-logo">
+                            <img src="{{ url_for('static', filename='img/partners/ethio-telecom.png') }}" alt="ethio telecom">
+                        </div>
+                        <h3>ethio telecom</h3>
+                        <p>National connectivity and mobile money rails that keep EZN reachable across Ethiopia.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- HACKATHON SPONSORS -->
+        <section class="section" id="sponsors">
+            <div class="container">
+                <div class="sponsors-banner reveal">
+                    <div class="sponsors-banner-copy">
+                        <p class="eyebrow">Hackathon sponsors</p>
+                        <h2 class="section-title">Born at the Cursor AI Hackathon.</h2>
+                        <p class="section-lead" style="max-width:36rem;margin:0">
+                            EZN was built under the support of this hackathon’s sponsors.
+                            They’re cheering on the builders—not wired into the product as partners.
+                        </p>
+                    </div>
+                    <div class="sponsors-banner-meta" aria-hidden="true">
+                        <span class="sponsors-chip">Event sponsors</span>
+                        <span class="sponsors-chip soft">Not product partners</span>
+                    </div>
+                </div>
+
+                <div class="sponsors-groups">
+                    <article class="sponsors-group reveal" style="--delay:60ms">
+                        <header class="sponsors-group-head">
+                            <h3>Local ecosystem</h3>
+                            <p>Ethiopian hosts, communities, and platforms backing the hackathon on the ground.</p>
+                        </header>
+                        <div class="sponsors-row">
+                            <div class="sponsor-tile"><img src="{{ url_for('static', filename='img/partners/aau.png') }}" alt="Addis Ababa University"><span>AAU</span></div>
+                            <div class="sponsor-tile dark"><img src="{{ url_for('static', filename='img/partners/addis-ai.png') }}" alt="Addis AI"><span>Addis AI</span></div>
+                            <div class="sponsor-tile"><img src="{{ url_for('static', filename='img/partners/gheero.png') }}" alt="gheero"><span>gheero</span></div>
+                            <div class="sponsor-tile dark"><img src="{{ url_for('static', filename='img/partners/zemen-gebeya.png') }}" alt="Zemen Gebeya"><span>Zemen Gebeya</span></div>
+                            <div class="sponsor-tile"><img src="{{ url_for('static', filename='img/partners/negus.png') }}" alt="Negus"><span>Negus</span></div>
+                            <div class="sponsor-tile"><img src="{{ url_for('static', filename='img/partners/innobiz-k.png') }}" alt="innobiz-K Ethiopia"><span>innobiz-K</span></div>
+                        </div>
+                    </article>
+
+                    <article class="sponsors-group reveal" style="--delay:120ms">
+                        <header class="sponsors-group-head">
+                            <h3>Tools &amp; platforms</h3>
+                            <p>Sponsors that powered the build week—coding, infra, search, voice, and more.</p>
+                        </header>
+                        <div class="sponsors-row">
+                            <div class="sponsor-tile dark"><img src="{{ url_for('static', filename='img/partners/cursor.png') }}" alt="Cursor"><span>Cursor</span></div>
+                            <div class="sponsor-tile"><img src="{{ url_for('static', filename='img/partners/render.png') }}" alt="Render"><span>Render</span></div>
+                            <div class="sponsor-tile"><img src="{{ url_for('static', filename='img/partners/exa.png') }}" alt="exa"><span>exa</span></div>
+                            <div class="sponsor-tile dark"><img src="{{ url_for('static', filename='img/partners/firecrawl.png') }}" alt="Firecrawl"><span>Firecrawl</span></div>
+                            <div class="sponsor-tile"><img src="{{ url_for('static', filename='img/partners/flow.png') }}" alt="Flow"><span>Flow</span></div>
+                            <div class="sponsor-tile"><img src="{{ url_for('static', filename='img/partners/elevenlabs.png') }}" alt="ElevenLabs"><span>ElevenLabs</span></div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- BUSINESS & PRICING -->
+        <section class="section section-alt biz-section" id="business">
+            <div class="container">
+                <div class="text-center reveal">
+                    <p class="eyebrow" style="justify-content:center">Business &amp; pricing</p>
+                    <h2 class="section-title">Simple ways to pay. Built for Ethiopia.</h2>
+                    <p class="section-lead">
+                        Subscribe for steady access—or top up AI minutes with telebirr when you need them.
+                        Same product. Two paths that match how people and institutions already buy.
+                    </p>
+                </div>
+
+                <div class="biz-paths reveal" style="--delay:60ms">
+                    <article class="biz-path">
+                        <div class="biz-path-icon"><i class="fa-solid fa-calendar-check"></i></div>
+                        <h3>Subscriptions</h3>
+                        <p>Monthly plans for individuals, clinics, schools, and enterprises that need predictable minutes.</p>
+                        <ul>
+                            <li>Clear tiered packages</li>
+                            <li>Recurring access</li>
+                            <li>Best for daily teams</li>
+                        </ul>
+                    </article>
+                    <div class="biz-path-or" aria-hidden="true">or</div>
+                    <article class="biz-path accent">
+                        <div class="biz-path-icon">
+                            <img src="{{ url_for('static', filename='img/telebirr.png') }}" alt="">
+                        </div>
+                        <h3>telebirr credits</h3>
+                        <p>Buy day, week, month, or custom AI-minute packs—pay locally, start immediately.</p>
+                        <ul>
+                            <li>Flexible top-ups</li>
+                            <li>No long lock-in</li>
+                            <li>Ideal for pilots &amp; bursts</li>
+                        </ul>
+                    </article>
+                </div>
+
+                <div class="biz-who reveal" style="--delay:100ms">
+                    <article>
+                        <h4>Individuals</h4>
+                        <p>Personal translation, voice output, and calls when you need them.</p>
+                    </article>
+                    <article>
+                        <h4>Clinics &amp; schools</h4>
+                        <p>Front-desk access, meeting captions, and measurable minute usage.</p>
+                    </article>
+                    <article>
+                        <h4>Enterprise &amp; gov</h4>
+                        <p>Branch licensing, admin controls, and accessibility reporting.</p>
+                    </article>
+                </div>
+
+                <div class="biz-pricing-head reveal">
+                    <h3>Subscription plans</h3>
+                    <p>Pick a plan that matches how often you sign, call, and translate.</p>
+                </div>
+
+                <div class="pricing-grid pricing-grid-lg">
+                    <article class="card price-card reveal">
+                        <h3>Free</h3>
+                        <div class="price">0 <small>ETB</small></div>
+                        <p class="price-tag">Try the basics</p>
+                        <ul>
+                            <li>Limited daily credits</li>
+                            <li>In-call sign captions</li>
+                            <li>Community support</li>
+                        </ul>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-outline price-cta">Start free</a>
+                    </article>
+                    <article class="card price-card reveal" style="--delay:60ms">
+                        <h3>Basic</h3>
+                        <div class="price">299 <small>ETB</small></div>
+                        <p class="price-tag">Regular personal use</p>
+                        <ul>
+                            <li>More AI minutes</li>
+                            <li>Voice output</li>
+                            <li>Call history</li>
+                        </ul>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-outline price-cta">Choose Basic</a>
+                    </article>
+                    <article class="card price-card popular reveal" style="--delay:120ms">
+                        <span class="popular-badge">Most Popular</span>
+                        <h3>Professional</h3>
+                        <div class="price">799 <small>ETB</small></div>
+                        <p class="price-tag">Freelancers &amp; clinics</p>
+                        <ul>
+                            <li>Priority inference</li>
+                            <li>Meeting captions</li>
+                            <li>Analytics lite</li>
+                        </ul>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-primary price-cta">Go Professional</a>
+                    </article>
+                    <article class="card price-card reveal" style="--delay:180ms">
+                        <h3>Enterprise</h3>
+                        <div class="price">Custom</div>
+                        <p class="price-tag">Institutions &amp; government</p>
+                        <ul>
+                            <li>SSO &amp; admin</li>
+                            <li>SLA &amp; onboarding</li>
+                            <li>On-prem options</li>
+                        </ul>
+                        <a href="mailto:hello@ezn.ai" class="btn btn-outline price-cta">Talk to sales</a>
+                    </article>
+                </div>
+
+                <div class="biz-credits reveal">
+                    <div class="biz-credits-head">
+                        <img src="{{ url_for('static', filename='img/telebirr.png') }}" alt="telebirr">
+                        <div>
+                            <h3>telebirr AI minute packs</h3>
+                            <p>Top up only what you need—perfect for pilots, events, and burst usage.</p>
+                        </div>
+                    </div>
+                    <div class="telebirr-grid telebirr-grid-lg">
+                        <article class="credit-card">
+                            <strong>Daily Pass</strong>
+                            <p>Quick access for one day</p>
+                        </article>
+                        <article class="credit-card">
+                            <strong>Weekly Pass</strong>
+                            <p>Short projects &amp; travel</p>
+                        </article>
+                        <article class="credit-card featured">
+                            <strong>Monthly Pass</strong>
+                            <p>Best for everyday use</p>
+                        </article>
+                        <article class="credit-card">
+                            <strong>Yearly Pass</strong>
+                            <p>Maximum savings</p>
+                        </article>
+                        <article class="credit-card soft">
+                            <strong>Custom credits</strong>
+                            <p>Pay as you grow</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TEAM -->
+        <section class="section" id="team">
+            <div class="container">
+                <div class="team-head reveal">
+                    <h2 class="section-title">The <span class="accent">Team</span></h2>
+                    <div class="team-head-line" aria-hidden="true"></div>
+                    <span class="team-head-label">The minds behind the platform</span>
+                </div>
+
+                <div class="team-tilt-grid">
+                    {% set members = [
+                        ('paulos', 'Paulos Berihun', 'Backend Developer'),
+                        ('kaleab', 'Kaleab Mekasha', 'Frontend Developer'),
+                        ('yohannes', 'Yohannes Samuel', 'ML & Computer Vision Engineer'),
+                        ('natnael', 'Natnael Mequanent', 'Mobile Application Developer'),
+                        ('haileab', 'Haileab Mulugetea', 'Computer Vision Engineer')
+                    ] %}
+                    {% for slug, name, role in members %}
+                    <div class="scene reveal" style="--delay:{{ loop.index0 * 50 }}ms">
+                        <article class="tilt-card team-tilt-card">
+                            <div class="team-tilt-photo">
+                                <img src="{{ url_for('static', filename='img/team/' ~ slug ~ '.png') }}"
+                                     alt="{{ name }}"
+                                     onerror="this.style.display='none'; this.nextElementSibling.hidden=false;">
+                                <div class="team-tilt-fallback" hidden aria-hidden="true">{{ name.split()[0][0] }}{{ name.split()[1][0] if name.split()|length > 1 else '' }}</div>
+                            </div>
+                            <p class="team-tilt-role">{{ role }}</p>
+                            <h3 class="team-tilt-name">{{ name }}</h3>
+                        </article>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="section section-alt" id="faq">
+            <div class="container">
+                <div class="text-center reveal">
+                    <p class="eyebrow" style="justify-content:center">FAQ</p>
+                    <h2 class="section-title">Questions, answered.</h2>
+                </div>
+                <div class="faq-list reveal">
+                    <div class="faq-item is-open">
+                        <button type="button" aria-expanded="true">How does sign recognition work in a call?<i class="fa-solid fa-chevron-down"></i></button>
+                        <div class="faq-panel" style="max-height:220px"><p>Turn on the hands control during a video call. EZN reads your pose and hand landmarks, classifies the sign (YES / NO today on the local model), shows captions, and can speak the translation for the other person.</p></div>
+                    </div>
+                    <div class="faq-item">
+                        <button type="button" aria-expanded="false">Does EZN work offline?<i class="fa-solid fa-chevron-down"></i></button>
+                        <div class="faq-panel"><p>Core recognition can run locally for privacy and low bandwidth. Cloud models are optional for broader vocabulary and Gemini-assisted detection.</p></div>
+                    </div>
+                    <div class="faq-item">
+                        <button type="button" aria-expanded="false">Is this only for Amharic?<i class="fa-solid fa-chevron-down"></i></button>
+                        <div class="faq-panel"><p>EZN is built around Ethiopian Sign Language first, with spoken output paths for Ethiopian and English equivalents as the vocabulary grows.</p></div>
+                    </div>
+                    <div class="faq-item">
+                        <button type="button" aria-expanded="false">How do Telebirr credits work?<i class="fa-solid fa-chevron-down"></i></button>
+                        <div class="faq-panel"><p>Individuals can buy daily, weekly, monthly, or yearly passes plus custom AI credits. Organizations subscribe for seats, minutes, and admin controls.</p></div>
+                    </div>
+                    <div class="faq-item">
+                        <button type="button" aria-expanded="false">Can hospitals deploy EZN at the front desk?<i class="fa-solid fa-chevron-down"></i></button>
+                        <div class="faq-panel"><p>Yes. Enterprise and government plans support kiosk-style sessions, analytics, and verified operator accounts.</p></div>
+                    </div>
+                    <div class="faq-item">
+                        <button type="button" aria-expanded="false">Is my camera data private?<i class="fa-solid fa-chevron-down"></i></button>
+                        <div class="faq-panel"><p>Frames used for recognition are processed for translation. We design for local-first inference and clear institutional data policies.</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FINAL CTA -->
+        <section class="section" id="contact">
+            <div class="container">
+                <div class="final-cta reveal">
+                    <h2>Join the future of accessible communication.</h2>
+                    <p>Start free, request a demo for your institution, or talk to us about a national pilot.</p>
+                    <div class="hero-actions">
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Start Free</a>
+                        <a href="mailto:hello@ezn.ai" class="btn btn-outline">Request Demo</a>
                     </div>
                 </div>
             </div>
         </section>
     </main>
 
-    <footer class="w-full border-t border-gray-200/50 py-6 bg-white/80 backdrop-blur-sm">
-        <div class="mx-auto max-w-7xl px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-gray-500">
-            <p>&copy; 2026 EZN · Ethiopian Sign Language AI</p>
-            <div class="flex items-center gap-1.5 text-brand-accent bg-brand-accent/5 px-3 py-1 rounded-full border border-brand-accent/10">
-                <i class="fas fa-earth-africa text-xs"></i>
-                <span>Built for Ethiopia</span>
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div>
+                <a href="#top" class="brand"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="" class="brand-mark"><span>EZN <small>ዕዝን</small></span></a>
+                <p style="margin:1rem 0 0;color:var(--muted);line-height:1.65;max-width:22rem">
+                    AI-powered Ethiopian Sign Language translation for inclusive education, healthcare, and work.
+                </p>
+            </div>
+            <div>
+                <h4>Quick links</h4>
+                <a href="#features">Features</a>
+                <a href="#about">About</a>
+                <a href="#business">Pricing</a>
+                <a href="#partners">Partners</a>
+            </div>
+            <div>
+                <h4>Resources</h4>
+                <a href="#faq">FAQ</a>
+                <a href="#sponsors">Sponsors</a>
+                <a href="{{ url_for('auth.login') }}">Login</a>
+                <a href="{{ url_for('auth.register') }}">Get Started</a>
+            </div>
+            <div>
+                <h4>Stay in the loop</h4>
+                <p style="margin:0;color:var(--muted);font-size:.9rem">Product updates for partners and early users.</p>
+                <form class="newsletter" action="#" method="post" onsubmit="return false;">
+                    <label class="sr-only" for="newsletter-email" style="position:absolute;left:-9999px">Email</label>
+                    <input id="newsletter-email" type="email" placeholder="you@organization.et" required>
+                    <button class="btn btn-primary btn-sm" type="submit">Join</button>
+                </form>
+                <div class="socials" style="justify-content:flex-start;margin-top:1rem">
+                    <a href="#" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                </div>
             </div>
         </div>
+        <div class="container footer-bottom">
+            <span>© 2026 EZN. All rights reserved.</span>
+            <span>hello@ezn.ai · Addis Ababa</span>
+        </div>
     </footer>
+
+    <!-- Bottom web-view nav -->
+    <nav class="bottom-nav" aria-label="Mobile web view">
+        <a href="#top" class="is-active" data-bottom-nav><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="#features" data-bottom-nav><i class="fa-solid fa-layer-group"></i><span>Features</span></a>
+        <a href="{{ url_for('auth.register') }}" class="nav-create" aria-label="Get started"><i class="fa-solid fa-plus"></i><span>Start</span></a>
+        <a href="#business" data-bottom-nav><i class="fa-solid fa-wallet"></i><span>Pricing</span></a>
+        <a href="{{ url_for('auth.login') }}"><i class="fa-solid fa-user"></i><span>Login</span></a>
+    </nav>
+
+    <div class="modal" id="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-title" hidden>
+        <div class="modal-card">
+            <h3 id="demo-title">EZN product demo</h3>
+            <p>Live sign recognition, captions, and voice output—available after you create an account. Want a guided institutional walkthrough? Email <strong>hello@ezn.ai</strong>.</p>
+            <div class="hero-actions" style="margin-top:1.25rem">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Create account</a>
+                <button type="button" class="btn btn-outline" data-demo-close>Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/landing.js') }}" defer></script>
 </body>
 </html>

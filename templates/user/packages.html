@@ -1,0 +1,66 @@
+{% extends "layouts/app_base.html" %}
+{% block title %}Packages — EZN{% endblock %}
+{% block content %}
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-8">
+    <div>
+        <h1 class="text-3xl font-bold tracking-tight">Packages</h1>
+        <p class="mt-2 text-sm text-gray-400">Buy translation minutes. Paid instantly via Telebirr (demo).</p>
+    </div>
+    <div class="text-sm text-gray-400">
+        Balance:
+        <span class="font-semibold text-brand-accent">{{ user.remaining_minutes }} min</span>
+        {% if user.subscription_plan %}
+        · Plan <span class="font-semibold text-brand-ink">{{ user.subscription_plan }}</span>
+        {% endif %}
+    </div>
+</div>
+
+{% if not can_purchase %}
+<div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+    <i class="fas fa-shield-halved mr-2"></i>
+    Complete <a href="{{ url_for('verification.hub') }}" class="underline font-semibold">Fayda + Telebirr verification</a>
+    to purchase a package.
+</div>
+{% endif %}
+
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {% for package in packages %}
+    <div class="glass rounded-3xl p-5 flex flex-col {% if package.featured %}border-brand-accent/50 ring-1 ring-brand-accent/30{% endif %}">
+        {% if package.featured %}
+        <span class="mb-3 inline-flex w-fit rounded-full bg-brand-accent/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
+            Popular
+        </span>
+        {% else %}
+        <span class="mb-3 inline-flex h-[22px]"></span>
+        {% endif %}
+        <h2 class="text-xl font-semibold">{{ package.name }}</h2>
+        <p class="mt-3 text-3xl font-bold tracking-tight">
+            {{ "{:,}".format(package.price_etb) }}
+            <span class="text-sm font-medium text-gray-500">ETB</span>
+        </p>
+        <p class="mt-2 text-sm text-brand-accent font-semibold">{{ package.minutes }} minutes</p>
+        <p class="mt-3 text-sm text-gray-400 leading-relaxed flex-1">{{ package.blurb }}</p>
+        {% if can_purchase %}
+        <a href="{{ url_for('subscriptions.confirm', slug=package.slug) }}"
+           class="telebirr-pay mt-5 flex items-center justify-center gap-2 rounded-2xl border border-[#00a4e4]/25 bg-white px-3 py-2.5 shadow-md shadow-[#00a4e4]/15 transition hover:-translate-y-0.5 hover:border-[#00a4e4]/45 hover:shadow-lg hover:shadow-[#00a4e4]/25"
+           aria-label="Pay with telebirr">
+            <img src="{{ url_for('static', filename='img/telebirr.png') }}" alt="Pay with telebirr"
+                 class="h-10 w-auto max-w-full object-contain"
+                 onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/partners/telebirr.svg') }}'">
+        </a>
+        {% else %}
+        <a href="{{ url_for('verification.hub') }}"
+           class="mt-5 block text-center rounded-2xl border border-brand-border px-4 py-3 text-sm font-semibold text-brand-muted transition hover:border-brand-accent/40 hover:text-brand-accent">
+            Verify to buy
+        </a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<p class="mt-6 text-center text-sm text-gray-500">
+    <a href="{{ url_for('subscriptions.history') }}" class="text-brand-accent hover:text-emerald-300 font-medium transition">
+        View billing history
+    </a>
+</p>
+{% endblock %}

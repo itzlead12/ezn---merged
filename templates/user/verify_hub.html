@@ -1,0 +1,75 @@
+{% extends "layouts/app_base.html" %}
+{% block title %}Verification — EZN{% endblock %}
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold tracking-tight">Verification</h1>
+    <p class="mt-2 text-sm text-brand-muted">Unlock full access with Fayda identity and Telebirr payments</p>
+</div>
+
+{% if user.fayda_verified and user.telebirr_verified %}
+<div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+    <i class="fas fa-check-circle mr-2"></i>
+    You’re fully verified. Subscriptions and calling unlock next.
+</div>
+{% endif %}
+
+<div class="grid gap-4 sm:grid-cols-2">
+    <a href="{% if user.fayda_verified %}{{ url_for('verification.hub') }}{% else %}{{ url_for('verification.fayda') }}{% endif %}"
+       class="glass group rounded-3xl p-6 transition hover:border-brand-accent/40 {% if user.fayda_verified %}cursor-default{% endif %}">
+        <div class="flex items-start justify-between gap-3">
+            <img src="{{ url_for('static', filename='img/fayda.png') }}" alt="Fayda"
+                 class="h-12 w-12 rounded-full object-cover shadow-sm">
+            {% if user.fayda_verified %}
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
+                <i class="fas fa-check"></i> Verified
+            </span>
+            {% else %}
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
+                Pending
+            </span>
+            {% endif %}
+        </div>
+        <h2 class="mt-5 text-xl font-semibold">Fayda</h2>
+        <p class="mt-2 text-sm text-brand-muted leading-relaxed">
+            Verify with Ethiopia’s national digital ID.
+            {% if user.fayda_verified %}
+                Linked: {{ fayda_masked }}
+            {% else %}
+                Takes about a minute.
+            {% endif %}
+        </p>
+        {% if not user.fayda_verified %}
+        <p class="mt-4 text-sm font-semibold text-brand-accent">Start verification →</p>
+        {% endif %}
+    </a>
+
+    <a href="{% if user.telebirr_verified %}{{ url_for('verification.hub') }}{% else %}{{ url_for('verification.telebirr') }}{% endif %}"
+       class="glass group rounded-3xl p-6 transition hover:border-brand-accent/40 {% if user.telebirr_verified %}cursor-default{% endif %}">
+        <div class="flex items-start justify-between gap-3">
+            <img src="{{ url_for('static', filename='img/telebirr.png') }}" alt="telebirr"
+                 class="h-10 w-auto max-w-[9rem] object-contain">
+            {% if user.telebirr_verified %}
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
+                <i class="fas fa-check"></i> Verified
+            </span>
+            {% else %}
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
+                Pending
+            </span>
+            {% endif %}
+        </div>
+        <h2 class="mt-5 text-xl font-semibold">Telebirr</h2>
+        <p class="mt-2 text-sm text-brand-muted leading-relaxed">
+            Link mobile money for subscription payments.
+            {% if user.telebirr_verified %}
+                Linked: {{ telebirr_masked }}
+            {% else %}
+                Enables package purchases.
+            {% endif %}
+        </p>
+        {% if not user.telebirr_verified %}
+        <p class="mt-4 text-sm font-semibold text-brand-accent">Link Telebirr →</p>
+        {% endif %}
+    </a>
+</div>
+{% endblock %}

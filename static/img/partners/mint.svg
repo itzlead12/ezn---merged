@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 64" role="img" aria-label="MInT">
+  <rect width="200" height="64" rx="12" fill="#3b755f"/>
+  <text x="100" y="30" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700">MInT</text>
+  <text x="100" y="48" text-anchor="middle" fill="#d1fae5" font-family="Arial, Helvetica, sans-serif" font-size="8.5" font-weight="500">Ministry of Innovation &amp; Technology</text>
+</svg>

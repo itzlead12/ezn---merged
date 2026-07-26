@@ -83,10 +83,16 @@ captures/
 output/
 results/
 
-# Webcam snapshots
-*.jpg
-*.jpeg
-*.png
+# Keep project static assets tracked; ignore ad-hoc captures only
+
+# User-uploaded avatars (keep directory via .gitkeep)
+static/uploads/avatars/*
+!static/uploads/avatars/.gitkeep
+
+# Keep partner / brand assets tracked
+!static/img/**/*.png
+!static/img/**/*.svg
+!static/img/**/*.jpg
 
 
 # =========================
@@ -116,3 +122,12 @@ Desktop.ini
 *.temp
 *.bak
 *.cache
+
+
+# =========================
+# App data
+# =========================
+
+# Single SQLite database (recreated on first run via init_db)
+instance/*.db
+!instance/.gitkeep

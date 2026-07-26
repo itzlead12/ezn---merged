@@ -1,114 +1,92 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Profile · EZN</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
-                    colors: {
-                        gebetaGreen: '#3b755f',
-                        gebetaLime: '#c7e86a',
-                        gebetaCream: '#faf7f2',
-                        gebetaDark: '#1e2421'
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background: radial-gradient(circle at 10% 20%, rgba(59,117,95,0.08) 0%, transparent 40%),
-                        radial-gradient(circle at 90% 80%, rgba(199,232,106,0.15) 0%, transparent 40%),
-                        linear-gradient(135deg, #faf7f2 0%, #f4eee2 100%);
-            min-height: 100vh;
-        }
-        .glass-card {
-            background: rgba(255,255,255,0.6);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255,255,255,0.7);
-        }
-    </style>
-</head>
-<body class="font-sans antialiased text-gebetaDark min-h-screen flex flex-col">
-    <header class="w-full relative z-10 border-b border-stone-200/40 bg-white/30 backdrop-blur-sm">
-        <div class="mx-auto max-w-7xl px-6 py-4 sm:px-8 flex items-center justify-between">
-            <a href="/" class="flex items-center gap-3.5 group">
-                <div class="overflow-hidden rounded-xl shadow-md group-hover:scale-105 transition">
-                    <img src="/static/img/logo.png" alt="EZN" class="h-10 w-10 object-cover">
-                </div>
-                <div>
-                    <p class="text-base font-black tracking-tight text-gebetaDark">EZN</p>
-                    <p class="text-[10px] font-bold uppercase tracking-[0.3em] text-gebetaGreen">Edit Profile</p>
-                </div>
-            </a>
-            <a href="/profile" class="text-sm font-bold text-stone-500 hover:text-gebetaGreen transition">
-                <i class="fa-regular fa-arrow-left mr-1"></i> Back
-            </a>
-        </div>
-    </header>
+{% extends "layouts/app_base.html" %}
+{% from "macros/avatar.html" import avatar_circle %}
+{% block title %}Edit profile — EZN{% endblock %}
+{% block content %}
+<div class="mb-8">
+    <a href="{{ url_for('profile.view_profile') }}" class="text-sm text-gray-500 hover:text-gray-700 transition">
+        <i class="fas fa-arrow-left mr-1"></i> Back to profile
+    </a>
+    <h1 class="mt-3 text-3xl font-bold tracking-tight">Edit profile</h1>
+    <p class="mt-2 text-sm text-brand-muted">Update your photo and public details</p>
+</div>
 
-    <main class="flex-grow flex items-center justify-center px-4 py-8">
-        <div class="max-w-md w-full">
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                    {% for category, message in messages %}
-                        <div class="mb-4 p-3 rounded-xl text-sm font-semibold {% if category == 'success' %}bg-green-100 text-green-700{% elif category == 'error' %}bg-red-100 text-red-700{% else %}bg-blue-100 text-blue-700{% endif %}">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                {% endif %}
-            {% endwith %}
-
-            <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/60">
-                <h2 class="text-2xl font-black text-gebetaDark text-center mb-6">Edit Profile</h2>
-                
-                <form method="POST" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-500">Full Name</label>
-                        <input type="text" name="full_name" value="{{ user.full_name }}" required
-                               class="mt-1 w-full rounded-xl border border-stone-200 bg-white/70 px-4 py-3 text-sm font-semibold outline-none focus:border-gebetaGreen focus:ring-4 focus:ring-gebetaGreen/10 transition">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-500">Username</label>
-                        <input type="text" name="username" value="{{ user.username or '' }}"
-                               class="mt-1 w-full rounded-xl border border-stone-200 bg-white/70 px-4 py-3 text-sm font-semibold outline-none focus:border-gebetaGreen focus:ring-4 focus:ring-gebetaGreen/10 transition">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-500">Phone Number</label>
-                        <input type="tel" name="phone_number" value="{{ user.phone_number or '' }}"
-                               class="mt-1 w-full rounded-xl border border-stone-200 bg-white/70 px-4 py-3 text-sm font-semibold outline-none focus:border-gebetaGreen focus:ring-4 focus:ring-gebetaGreen/10 transition">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-500">Bio</label>
-                        <textarea name="bio" rows="3"
-                               class="mt-1 w-full rounded-xl border border-stone-200 bg-white/70 px-4 py-3 text-sm font-semibold outline-none focus:border-gebetaGreen focus:ring-4 focus:ring-gebetaGreen/10 transition">{{ user.bio or '' }}</textarea>
-                    </div>
-                    <div class="flex gap-3 pt-2">
-                        <button type="submit" class="flex-1 bg-gebetaGreen hover:bg-gebetaDark text-white text-sm font-bold px-4 py-3 rounded-xl transition shadow-md hover:shadow-lg">
-                            <i class="fa-regular fa-save mr-2"></i> Save Changes
-                        </button>
-                        <a href="/profile" class="flex-1 bg-white/70 hover:bg-white text-gebetaDark text-sm font-bold px-4 py-3 rounded-xl transition shadow-sm border border-stone-200 text-center">
-                            Cancel
-                        </a>
-                    </div>
+<section class="glass rounded-3xl p-6 sm:p-8">
+    <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
+        {{ avatar_circle(avatar_url, initials, 'xl') }}
+        <div class="flex-1">
+            <p class="text-sm text-brand-muted">JPG, PNG, or WebP · max 2 MB · auto-resized to 512px</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+                <form method="POST" action="{{ url_for('profile.upload_avatar') }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <label class="cursor-pointer rounded-2xl border border-brand-border bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-brand-accent/50">
+                        <i class="fas fa-upload mr-2 text-brand-accent"></i>Choose photo
+                        <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="this.form.submit()">
+                    </label>
                 </form>
+                {% if user.profile_pic %}
+                <form method="POST" action="{{ url_for('profile.remove_avatar') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="rounded-2xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">
+                        Remove
+                    </button>
+                </form>
+                {% endif %}
             </div>
         </div>
-    </main>
+    </div>
+</section>
 
-    <footer class="w-full relative z-10 py-4 border-t border-stone-200/40 bg-white/10 backdrop-blur-sm">
-        <div class="mx-auto max-w-7xl px-6 text-center text-xs font-bold text-stone-400">
-            <p>&copy; 2026 EZN · Ethiopian Sign Language AI</p>
+<form method="POST" class="glass mt-6 space-y-4 rounded-3xl p-6 sm:p-8">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="block">
+        <span class="text-sm font-medium text-gray-700">Full name</span>
+        <input type="text" name="full_name" required maxlength="100"
+               value="{{ form.full_name if form else user.full_name }}"
+               class="input-dark mt-2 w-full rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm outline-none">
+    </label>
+    <label class="block">
+        <span class="text-sm font-medium text-gray-700">Username</span>
+        <input type="text" name="username" required minlength="3" maxlength="30"
+               value="{{ form.username if form else user.username }}"
+               class="input-dark mt-2 w-full rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm outline-none">
+    </label>
+    <label class="block">
+        <span class="text-sm font-medium text-gray-700">Phone</span>
+        <input type="tel" name="phone_number" placeholder="09xxxxxxxx"
+               value="{{ form.phone_number if form else (user.phone_number or '') }}"
+               class="input-dark mt-2 w-full rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm outline-none">
+    </label>
+    <fieldset class="block">
+        <legend class="text-sm font-medium text-gray-700">Call role</legend>
+        <p class="mt-1 text-xs text-brand-muted">Deaf: sign→speech. Hearing: speech→avatar clips for a Deaf peer.</p>
+        {% set selected_role = form.role if form else (user.role or '') %}
+        <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <label class="cursor-pointer rounded-2xl border border-brand-border bg-white px-4 py-3 has-[:checked]:border-brand-accent has-[:checked]:ring-2 has-[:checked]:ring-brand-accent/25">
+                <input type="radio" name="role" value="deaf" required class="align-middle"
+                       {% if selected_role == 'deaf' %}checked{% endif %}>
+                <span class="ml-2 text-sm font-semibold text-gray-800">Deaf / hard of hearing</span>
+            </label>
+            <label class="cursor-pointer rounded-2xl border border-brand-border bg-white px-4 py-3 has-[:checked]:border-brand-accent has-[:checked]:ring-2 has-[:checked]:ring-brand-accent/25">
+                <input type="radio" name="role" value="hearing" required class="align-middle"
+                       {% if selected_role == 'hearing' %}checked{% endif %}>
+                <span class="ml-2 text-sm font-semibold text-gray-800">Hearing</span>
+            </label>
         </div>
-    </footer>
-</body>
-</html>
+    </fieldset>
+    <label class="block">
+        <span class="text-sm font-medium text-gray-700">Bio</span>
+        <textarea name="bio" rows="4" maxlength="500" placeholder="A short intro…"
+                  class="input-dark mt-2 w-full rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm outline-none resize-y">{{ form.bio if form else (user.bio or '') }}</textarea>
+        <span class="mt-1 block text-xs text-gray-500">Max 500 characters</span>
+    </label>
+    <div class="flex flex-wrap gap-3 pt-2">
+        <button type="submit" class="btn-primary rounded-2xl bg-brand-accent px-5 py-3 text-sm font-semibold hover:bg-brand-accentHover">
+            Save changes
+        </button>
+        <a href="{{ url_for('profile.view_profile') }}"
+           class="rounded-2xl border border-brand-border px-5 py-3 text-sm font-semibold text-gray-700 transition hover:border-white/20">
+            Cancel
+        </a>
+    </div>
+</form>
+{% endblock %}

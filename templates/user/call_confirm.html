@@ -1,0 +1,28 @@
+{% extends "layouts/app_base.html" %}
+{% from "macros/avatar.html" import avatar_circle %}
+{% block title %}Call {{ contact.full_name }} — EZN{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md">
+    <a href="{{ url_for('contacts.list_contacts') }}" class="text-sm text-gray-500 hover:text-gray-300 transition">
+        <i class="fas fa-arrow-left mr-1"></i> Contacts
+    </a>
+    <div class="glass mt-4 rounded-3xl p-8 text-center">
+        <div class="flex justify-center">{{ avatar_circle(avatar_url, initials, 'xl') }}</div>
+        <h1 class="mt-5 text-2xl font-bold">{{ contact.full_name }}</h1>
+        <p class="mt-1 text-gray-400">@{{ contact.username or '—' }}</p>
+        <p class="mt-4 text-sm text-gray-400">
+            Your balance: <span class="text-brand-accent font-semibold">{{ user.remaining_minutes }} min</span>
+        </p>
+        <form method="POST" class="mt-6 space-y-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-primary w-full rounded-2xl bg-brand-accent px-4 py-3.5 text-sm font-semibold hover:bg-brand-accentHover">
+                <i class="fas fa-video mr-2"></i>Start call
+            </button>
+            <a href="{{ url_for('contacts.list_contacts') }}"
+               class="block rounded-2xl border border-brand-border px-4 py-3 text-sm font-semibold text-gray-300">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}

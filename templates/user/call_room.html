@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call — EZN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        brand: { accent: '#3b755f', accentHover: '#2d5a4a', surface: '#0a0a0a', border: '#1a1a1a' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: #000; }
+        .video-remote {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #0a0a0a;
+        }
+        .video-local {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+            background: #111;
+        }
+        .hands-overlay {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transform: scaleX(-1);
+            pointer-events: none;
+        }
+        .caption-chip {
+            max-width: min(90vw, 36rem);
+            backdrop-filter: blur(10px);
+        }
+        #model-select {
+            appearance: none;
+            background: rgba(10, 10, 10, 0.85);
+            border: 1px solid #1a1a1a;
+            color: #e5e7eb;
+            border-radius: 999px;
+            padding: 0.4rem 2rem 0.4rem 0.85rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        #model-select:disabled {
+            opacity: 0.5;
+        }
+        .avatar-stage {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 25;
+            width: min(42vw, 16rem);
+            aspect-ratio: 3 / 4;
+            border-radius: 1.25rem;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: #0a0a0a;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+            display: none;
+        }
+        .avatar-stage.is-on { display: block; }
+        .avatar-stage video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #000;
+        }
+        .avatar-stage .avatar-label {
+            position: absolute;
+            left: 0.5rem;
+            right: 0.5rem;
+            bottom: 0.5rem;
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #d1fae5;
+            background: rgba(0,0,0,0.55);
+            border-radius: 0.5rem;
+            padding: 0.25rem 0.4rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white font-sans overflow-hidden">
+    {% set user_role = user.role if user and user.role else '' %}
+    <div class="relative h-screen w-screen">
+        <video id="remote-video" class="video-remote absolute inset-0" autoplay playsinline></video>
+
+        <div id="avatar-stage" class="avatar-stage" aria-live="polite">
+            <video id="avatar-video" playsinline muted></video>
+            <div id="avatar-label" class="avatar-label"></div>
+        </div>
+
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/50 pointer-events-none"></div>
+
+        <header class="absolute top-0 inset-x-0 z-20 flex items-start justify-between p-4 sm:p-6">
+            <div>
+                <p class="text-xs uppercase tracking-wider text-gray-400">EZN Call</p>
+                <h1 class="mt-1 text-lg font-semibold">{{ peer.full_name if peer else 'Peer' }}</h1>
+                <p id="call-status" class="mt-1 text-sm text-brand-accent">Connecting…</p>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+                <div class="rounded-2xl border border-brand-border bg-black/60 backdrop-blur px-4 py-3 text-right">
+                    <p id="call-timer" class="text-2xl font-bold tabular-nums tracking-tight">{{ '%02d'|format(remaining_minutes) }}:00</p>
+                    <p id="call-balance" class="mt-0.5 text-xs text-gray-400">{{ remaining_minutes }} min left</p>
+                </div>
+                {% if user_role != 'hearing' %}
+                <label class="flex items-center gap-2 text-[11px] text-gray-400">
+                    <span class="hidden sm:inline">Model</span>
+                    <select id="model-select" title="Sign recognition model" aria-label="Sign recognition model">
+                        <option value="rf">Local RF (YES / NO)</option>
+                    </select>
+                </label>
+                {% endif %}
+                {% if user_role %}
+                <p class="rounded-full border border-white/10 bg-black/50 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-300">
+                    {{ 'Deaf · sign→speech' if user_role == 'deaf' else 'Hearing · speech→avatar' }}
+                </p>
+                {% endif %}
+            </div>
+        </header>
+
+        {% if not ice_has_turn %}
+        <div class="absolute top-[5.25rem] left-1/2 z-20 w-[min(92vw,22rem)] -translate-x-1/2 rounded-xl border border-amber-400/30 bg-amber-500/15 px-3 py-2 text-center text-[11px] leading-snug text-amber-100 backdrop-blur">
+            Cross-network calls need TURN. Add <code class="text-amber-50">METERED_TURN_API_KEY</code> in <code class="text-amber-50">.env</code> (free at metered.ca). Same Wi‑Fi may still work.
+        </div>
+        {% endif %}
+
+        <div id="call-caption" class="caption-chip hidden absolute top-28 left-1/2 z-20 -translate-x-1/2 rounded-2xl border border-brand-accent/40 bg-black/70 px-5 py-3 text-center text-lg font-semibold text-emerald-100"></div>
+
+        <div id="sign-transcript" class="pointer-events-none absolute left-4 bottom-28 z-20 hidden max-w-[min(70vw,20rem)] rounded-2xl border border-white/10 bg-black/55 px-3 py-2 text-xs text-gray-200 backdrop-blur sm:bottom-32">
+            <p class="text-[10px] uppercase tracking-wider text-gray-400">Your signs</p>
+            <p id="sign-transcript-body" class="mt-1 leading-relaxed"></p>
+        </div>
+
+        <div class="absolute bottom-28 right-4 sm:bottom-32 sm:right-6 z-20 h-36 w-28 sm:h-44 sm:w-32 overflow-hidden rounded-2xl border border-brand-border shadow-2xl bg-brand-surface">
+            <video id="local-video" class="video-local absolute inset-0" autoplay playsinline muted></video>
+            <canvas id="hands-canvas" class="hands-overlay" width="320" height="240"></canvas>
+            <div id="local-caption" class="hidden absolute bottom-1 inset-x-1 z-10 rounded-lg bg-black/70 px-1 py-0.5 text-center text-[10px] font-semibold text-emerald-200"></div>
+            <div id="hands-badge" class="hidden absolute top-1 left-1 z-10 rounded bg-brand-accent/90 px-1.5 py-0.5 text-[9px] font-bold tracking-wide">HANDS</div>
+        </div>
+
+        <div class="absolute bottom-0 inset-x-0 z-20 flex items-center justify-center gap-3 sm:gap-4 p-6 pb-10">
+            <button id="btn-mute" type="button" title="Mute"
+                    class="h-14 w-14 rounded-full border border-brand-border bg-brand-surface/90 text-lg transition hover:border-brand-accent/50">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <button id="btn-camera" type="button" title="Camera"
+                    class="h-14 w-14 rounded-full border border-brand-border bg-brand-surface/90 text-lg transition hover:border-brand-accent/50">
+                <i class="fas fa-video"></i>
+            </button>
+            {% set role = user.role if user and user.role else '' %}
+            {% if role != 'hearing' %}
+            <button id="btn-translate" type="button" title="Hand tracking + sign → speech"
+                    class="h-14 w-14 rounded-full border border-brand-border bg-brand-surface/90 text-lg transition hover:border-brand-accent/50">
+                <i class="fas fa-hands"></i>
+            </button>
+            {% endif %}
+            {% if role != 'deaf' %}
+            <button id="btn-avatar" type="button" title="Speech → avatar signs for Deaf peer"
+                    class="h-14 w-14 rounded-full border border-brand-border bg-brand-surface/90 text-lg transition hover:border-brand-accent/50">
+                <i class="fas fa-comment-dots"></i>
+            </button>
+            {% endif %}
+            <button id="btn-end" type="button" title="End call"
+                    class="h-14 w-14 rounded-full bg-red-600 text-lg transition hover:bg-red-500">
+                <i class="fas fa-phone-slash"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="summary-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/80 p-4">
+        <div class="w-full max-w-md rounded-3xl border border-brand-border bg-brand-surface p-6">
+            <h2 class="text-xl font-bold">Call summary</h2>
+            <div id="summary-body" class="mt-4 text-sm"></div>
+            <div class="mt-6 flex flex-col gap-2">
+                <a href="{{ url_for('calls.history') }}"
+                   class="rounded-2xl bg-brand-accent px-4 py-3 text-center text-sm font-semibold hover:bg-brand-accentHover">
+                    View call history
+                </a>
+                <a href="{{ url_for('contacts.list_contacts') }}"
+                   class="rounded-2xl border border-brand-border px-4 py-3 text-center text-sm font-semibold text-gray-300">
+                    Back to contacts
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.EZN_CALL = {
+            callId: {{ call.id }},
+            isCaller: {{ 'true' if is_caller else 'false' }},
+            remainingMinutes: {{ remaining_minutes }},
+            role: {{ user_role|tojson }},
+            signalUrl: {{ url_for('calls.signal', call_id=call.id)|tojson }},
+            connectedUrl: {{ url_for('calls.connected', call_id=call.id)|tojson }},
+            endUrl: {{ url_for('calls.end', call_id=call.id)|tojson }},
+            historyUrl: {{ url_for('calls.history')|tojson }},
+            translateUrl: {{ url_for('translate.predict')|tojson }},
+            modelsUrl: {{ url_for('translate.models')|tojson }},
+            avatarResolveUrl: {{ url_for('translate.avatar_resolve')|tojson }},
+            iceServers: {{ ice_servers|tojson }}
+        };
+    </script>
+    <script src="{{ url_for('static', filename='js/webrtc-call.js') }}"></script>
+</body>
+</html>

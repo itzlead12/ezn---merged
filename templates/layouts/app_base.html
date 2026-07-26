@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EZN{% endblock %}</title>
+    <meta name="theme-color" content="#FAF7F2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            accent: '#3B755F',
+                            accentHover: '#2d5a4a',
+                            cream: '#FAF7F2',
+                            surface: '#FFFFFF',
+                            border: '#E8E8E8',
+                            ink: '#171717',
+                            muted: '#666666',
+                            lime: '#C7E86A',
+                            section: '#F8F9FB',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --sidebar-w: 16rem;
+            --sidebar-w-collapsed: 4.75rem;
+            --bottom-nav-h: 4.5rem;
+        }
+        body {
+            font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            background:
+                radial-gradient(ellipse 70% 40% at 10% 0%, rgba(59, 117, 95, 0.10), transparent 50%),
+                radial-gradient(ellipse 50% 35% at 95% 5%, rgba(199, 232, 106, 0.14), transparent 45%),
+                #FAF7F2;
+            color: #171717;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeUp { animation: fadeUp 0.45s ease forwards; }
+        .glass {
+            background: #ffffff;
+            border: 1px solid #E8E8E8;
+            box-shadow: 0 10px 40px rgba(23, 23, 23, 0.05);
+        }
+        .brand-logo {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.85rem;
+            object-fit: cover;
+            box-shadow: 0 8px 20px rgba(59, 117, 95, 0.28);
+            flex-shrink: 0;
+        }
+        .brand-logo-sm {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0.65rem;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-radius: 0.9rem;
+            padding: 0.7rem 0.85rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #666666;
+            transition: color 0.2s ease, background 0.2s ease;
+            white-space: nowrap;
+        }
+        .nav-link i {
+            width: 1.15rem;
+            text-align: center;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+        .nav-link:hover { color: #171717; background: rgba(59, 117, 95, 0.08); }
+        .nav-link.active { color: #3B755F; background: rgba(59, 117, 95, 0.12); font-weight: 700; }
+        .nav-link.warn { color: #b45309; }
+        .nav-link.warn.active { color: #b45309; background: rgba(245, 158, 11, 0.14); }
+
+        .app-shell { min-height: 100vh; }
+        .app-sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 55;
+            background: rgba(23, 23, 23, 0.35);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .app-sidebar-overlay.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .app-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 60;
+            width: min(18rem, 86vw);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #E8E8E8;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(14px);
+            padding: 1rem;
+            transform: translateX(-105%);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s ease;
+            box-shadow: 16px 0 40px rgba(23, 23, 23, 0.08);
+        }
+        .app-sidebar.is-open { transform: translateX(0); }
+        .app-sidebar-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            padding-inline: 0.25rem;
+        }
+        .app-brand-text { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+        .sidebar-close-btn,
+        .sidebar-collapse-btn {
+            display: inline-grid;
+            place-items: center;
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 0.75rem;
+            border: 1px solid #E8E8E8;
+            background: #fff;
+            color: #666;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+        .sidebar-close-btn:hover,
+        .sidebar-collapse-btn:hover {
+            color: #3B755F;
+            border-color: rgba(59, 117, 95, 0.35);
+            background: rgba(59, 117, 95, 0.08);
+        }
+        .sidebar-collapse-btn { display: none; }
+        .app-main {
+            min-width: 0;
+            padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 1rem);
+            transition: margin-left 0.25s ease;
+        }
+        .menu-toggle {
+            display: inline-grid;
+            gap: 5px;
+            width: 2.5rem;
+            height: 2.5rem;
+            place-content: center;
+            border-radius: 0.75rem;
+            border: 1px solid #E8E8E8;
+            background: #fff;
+        }
+        .menu-toggle span {
+            display: block;
+            width: 1.1rem;
+            height: 2px;
+            border-radius: 999px;
+            background: #171717;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+        .app-bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 50;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+            padding: 0.35rem 0.35rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+            background: rgba(255, 255, 255, 0.92);
+            border-top: 1px solid #E8E8E8;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 -8px 28px rgba(23, 23, 23, 0.06);
+        }
+        .app-bottom-nav a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.2rem;
+            border-radius: 0.85rem;
+            color: #666666;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            transition: color 0.2s ease, background 0.2s ease;
+        }
+        .app-bottom-nav a i { font-size: 1.05rem; }
+        .app-bottom-nav a.active,
+        .app-bottom-nav a:hover {
+            color: #3B755F;
+            background: rgba(59, 117, 95, 0.1);
+        }
+        .app-bottom-nav a.warn { color: #b45309; }
+        .app-bottom-nav a.warn.active { color: #b45309; background: rgba(245, 158, 11, 0.14); }
+
+        .input-dark {
+            background: #ffffff !important;
+            color: #171717 !important;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .input-dark::placeholder { color: #9ca3af; }
+        .input-dark:focus {
+            border-color: #3B755F !important;
+            box-shadow: 0 0 0 3px rgba(59, 117, 95, 0.14);
+            outline: none;
+        }
+        .btn-primary {
+            color: #fff;
+            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(59, 117, 95, 0.28);
+        }
+        .bg-brand-section { background-color: #F8F9FB; }
+        .text-emerald-200 { color: #047857 !important; }
+        .text-amber-100, .text-amber-200 { color: #b45309 !important; }
+        .text-red-200 { color: #b91c1c !important; }
+        .text-gray-200, .text-gray-300 { color: #4b5563 !important; }
+
+        @media (min-width: 900px) {
+            .app-sidebar-overlay { display: none !important; }
+            .app-sidebar {
+                position: sticky;
+                transform: none;
+                width: var(--sidebar-w);
+                box-shadow: none;
+                background: rgba(255, 255, 255, 0.88);
+            }
+            .app-shell {
+                display: grid;
+                grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+                transition: grid-template-columns 0.25s ease;
+            }
+            .app-shell.is-collapsed {
+                grid-template-columns: var(--sidebar-w-collapsed) minmax(0, 1fr);
+            }
+            .app-shell.is-collapsed .app-sidebar {
+                width: var(--sidebar-w-collapsed);
+                padding-inline: 0.65rem;
+            }
+            .app-shell.is-collapsed .app-brand-text,
+            .app-shell.is-collapsed .nav-link span,
+            .app-shell.is-collapsed .sidebar-user {
+                display: none;
+            }
+            .app-shell.is-collapsed .nav-link {
+                justify-content: center;
+                padding-inline: 0.65rem;
+            }
+            .app-shell.is-collapsed .sidebar-collapse-btn i {
+                transform: rotate(180deg);
+            }
+            .sidebar-close-btn { display: none; }
+            .sidebar-collapse-btn { display: inline-grid; }
+            .menu-toggle { display: none; }
+            .app-main { padding-bottom: 2rem; }
+            .app-mobile-bar { display: none !important; }
+            .app-bottom-nav { display: none; }
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body class="min-h-screen font-sans text-brand-ink">
+    {% set fully_verified = current_user and current_user.fayda_verified and current_user.telebirr_verified %}
+    {% set needs_verify = current_user and (not current_user.fayda_verified or not current_user.telebirr_verified) %}
+    {% set ep = request.endpoint or '' %}
+    {% set is_dash = ep == 'main.dashboard' %}
+    {% set is_profile = ep.startswith('profile.') %}
+    {% set is_verify = ep.startswith('verification.') %}
+    {% set is_packages = ep.startswith('subscriptions.') %}
+    {% set is_contacts = ep.startswith('contacts.') %}
+    {% set is_calls = ep.startswith('calls.') %}
+    {% set logo_url = url_for('static', filename='img/logo.png') %}
+
+    <div class="app-sidebar-overlay" id="sidebar-overlay" hidden></div>
+
+    <div class="app-shell" id="app-shell">
+        <aside class="app-sidebar" id="app-sidebar" aria-label="Sidebar">
+            <div class="app-sidebar-head">
+                <a href="{{ url_for('main.dashboard') }}" class="inline-flex min-w-0 items-center gap-2">
+                    <img src="{{ logo_url }}" alt="EZN" class="brand-logo">
+                    <span class="app-brand-text"><span class="text-brand-accent">EZ</span>N</span>
+                </a>
+                <button type="button" id="sidebar-close" class="sidebar-close-btn" aria-label="Close menu">
+                    <i class="fas fa-xmark"></i>
+                </button>
+                <button type="button" id="sidebar-collapse" class="sidebar-collapse-btn" aria-label="Collapse sidebar" title="Collapse">
+                    <i class="fas fa-angles-left"></i>
+                </button>
+            </div>
+
+            <nav class="flex flex-1 flex-col gap-1">
+                <a href="{{ url_for('main.dashboard') }}" class="nav-link {% if is_dash %}active{% endif %}" title="Dashboard">
+                    <i class="fas fa-house"></i><span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('contacts.list_contacts') }}" class="nav-link {% if is_contacts %}active{% endif %}" title="Contacts">
+                    <i class="fas fa-address-book"></i><span>Contacts</span>
+                </a>
+                <a href="{{ url_for('calls.history') }}" class="nav-link {% if is_calls and not is_contacts %}active{% endif %}" title="Calls">
+                    <i class="fas fa-phone"></i><span>Calls</span>
+                </a>
+                <a href="{{ url_for('subscriptions.packages') }}" class="nav-link {% if is_packages %}active{% endif %}" title="Packages">
+                    <i class="fas fa-box"></i><span>Packages</span>
+                </a>
+                <a href="{{ url_for('profile.view_profile') }}" class="nav-link {% if is_profile %}active{% endif %}" title="Profile">
+                    <i class="fas fa-user"></i><span>Profile</span>
+                </a>
+                {% if needs_verify %}
+                <a href="{{ url_for('verification.hub') }}" class="nav-link warn {% if is_verify %}active{% endif %}" title="Verify">
+                    <i class="fas fa-shield-halved"></i><span>Verify</span>
+                </a>
+                {% endif %}
+            </nav>
+
+            <div class="mt-4 border-t border-brand-border pt-4">
+                {% if current_user %}
+                <p class="sidebar-user mb-3 truncate px-2 text-xs font-semibold text-brand-muted">
+                    {{ current_user.full_name }}
+                </p>
+                {% endif %}
+                <a href="{{ url_for('auth.logout') }}" class="nav-link text-red-700 hover:bg-red-50 hover:text-red-800" title="Sign out">
+                    <i class="fas fa-right-from-bracket"></i><span>Sign out</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="app-main">
+            {% if needs_verify and request.endpoint != 'verification.hub' and request.endpoint != 'calls.room' %}
+            <div class="border-b border-amber-200 bg-[#FFF4E5]">
+                <div class="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p class="text-sm font-medium text-amber-900">
+                        <i class="fas fa-shield-halved mr-2 text-amber-600"></i>
+                        {% if not current_user.fayda_verified %}
+                            Finish Fayda verification to unlock calling and packages.
+                        {% else %}
+                            Link Telebirr to complete verification and buy minutes.
+                        {% endif %}
+                    </p>
+                    <a href="{{ url_for('verification.hub') }}"
+                       class="inline-flex items-center justify-center rounded-xl bg-amber-500 px-4 py-2 text-sm font-bold text-white hover:bg-amber-600">
+                        Complete verification
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            <div id="incoming-call-banner" class="hidden border-b border-brand-accent/30 bg-emerald-50">
+                <div class="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p class="text-sm text-emerald-900">
+                        <i class="fas fa-phone-volume mr-2 text-brand-accent"></i>
+                        Incoming call from <span id="incoming-caller" class="font-semibold"></span>
+                    </p>
+                    <div class="flex items-center gap-2">
+                        <button id="incoming-decline" type="button"
+                                class="inline-flex items-center justify-center rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">
+                            Decline
+                        </button>
+                        <a id="incoming-join" href="#"
+                           class="inline-flex items-center justify-center rounded-xl bg-brand-accent px-4 py-2 text-sm font-semibold text-white hover:bg-brand-accentHover">
+                            Join call
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-mobile-bar flex items-center justify-between border-b border-brand-border bg-white/70 px-4 py-3 backdrop-blur">
+                <div class="flex items-center gap-2">
+                    <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="app-sidebar">
+                        <span></span><span></span><span></span>
+                    </button>
+                    <a href="{{ url_for('main.dashboard') }}" class="inline-flex items-center gap-2 text-base font-bold tracking-tight">
+                        <img src="{{ logo_url }}" alt="EZN" class="brand-logo brand-logo-sm">
+                        <span><span class="text-brand-accent">EZ</span>N</span>
+                    </a>
+                </div>
+                <a href="{{ url_for('auth.logout') }}"
+                   class="rounded-lg border border-brand-border bg-white px-2.5 py-1.5 text-xs font-semibold text-brand-muted">
+                    Sign out
+                </a>
+            </div>
+
+            <main class="mx-auto max-w-5xl px-4 py-8 animate-fadeUp">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="mb-6 space-y-2">
+                            {% for category, message in messages %}
+                                <div class="rounded-2xl border px-4 py-3 text-sm
+                                    {% if category == 'success' %}border-emerald-200 bg-emerald-50 text-emerald-800
+                                    {% elif category == 'error' %}border-red-200 bg-red-50 text-red-700
+                                    {% elif category == 'warning' %}border-amber-200 bg-amber-50 text-amber-800
+                                    {% else %}border-brand-border bg-white text-brand-muted{% endif %}">
+                                    <i class="fas {% if category == 'success' %}fa-check-circle{% elif category == 'error' %}fa-exclamation-circle{% elif category == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %} mr-2"></i>
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <nav class="app-bottom-nav" aria-label="Mobile navigation">
+        <a href="{{ url_for('main.dashboard') }}" class="{% if is_dash %}active{% endif %}">
+            <i class="fas fa-house"></i><span>Home</span>
+        </a>
+        <a href="{{ url_for('contacts.list_contacts') }}" class="{% if is_contacts %}active{% endif %}">
+            <i class="fas fa-address-book"></i><span>Contacts</span>
+        </a>
+        <a href="{{ url_for('calls.history') }}" class="{% if is_calls and not is_contacts %}active{% endif %}">
+            <i class="fas fa-phone"></i><span>Calls</span>
+        </a>
+        {% if needs_verify %}
+        <a href="{{ url_for('verification.hub') }}" class="warn {% if is_verify %}active{% endif %}">
+            <i class="fas fa-shield-halved"></i><span>Verify</span>
+        </a>
+        {% else %}
+        <a href="{{ url_for('subscriptions.packages') }}" class="{% if is_packages %}active{% endif %}">
+            <i class="fas fa-box"></i><span>Plans</span>
+        </a>
+        {% endif %}
+        <a href="{{ url_for('profile.view_profile') }}" class="{% if is_profile %}active{% endif %}">
+            <i class="fas fa-user"></i><span>Profile</span>
+        </a>
+    </nav>
+
+    <script>
+    (function () {
+        const shell = document.getElementById('app-shell');
+        const sidebar = document.getElementById('app-sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        const menuToggle = document.getElementById('menu-toggle');
+        const closeBtn = document.getElementById('sidebar-close');
+        const collapseBtn = document.getElementById('sidebar-collapse');
+        const mq = window.matchMedia('(min-width: 900px)');
+
+        function setDrawer(open) {
+            if (!sidebar || !overlay || !menuToggle) return;
+            sidebar.classList.toggle('is-open', open);
+            overlay.classList.toggle('is-open', open);
+            overlay.hidden = !open;
+            menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            document.body.style.overflow = open ? 'hidden' : '';
+        }
+
+        function setCollapsed(collapsed) {
+            if (!shell || !collapseBtn) return;
+            shell.classList.toggle('is-collapsed', collapsed);
+            collapseBtn.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+            collapseBtn.title = collapsed ? 'Expand' : 'Collapse';
+            try { localStorage.setItem('ezn-sidebar-collapsed', collapsed ? '1' : '0'); } catch (_) {}
+        }
+
+        if (menuToggle) {
+            menuToggle.addEventListener('click', function () {
+                setDrawer(!sidebar.classList.contains('is-open'));
+            });
+        }
+        if (closeBtn) closeBtn.addEventListener('click', function () { setDrawer(false); });
+        if (overlay) overlay.addEventListener('click', function () { setDrawer(false); });
+        if (sidebar) {
+            sidebar.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    if (!mq.matches) setDrawer(false);
+                });
+            });
+        }
+        if (collapseBtn) {
+            collapseBtn.addEventListener('click', function () {
+                setCollapsed(!shell.classList.contains('is-collapsed'));
+            });
+        }
+
+        try {
+            if (localStorage.getItem('ezn-sidebar-collapsed') === '1') setCollapsed(true);
+        } catch (_) {}
+
+        mq.addEventListener('change', function (e) {
+            if (e.matches) setDrawer(false);
+        });
+    })();
+    </script>
+
+    {% if current_user and request.endpoint != 'calls.room' %}
+    <script>
+    (function () {
+        const banner = document.getElementById('incoming-call-banner');
+        const nameEl = document.getElementById('incoming-caller');
+        const joinEl = document.getElementById('incoming-join');
+        const declineEl = document.getElementById('incoming-decline');
+        if (!banner) return;
+        let currentCallId = null;
+
+        async function pollIncoming() {
+            try {
+                const res = await fetch({{ url_for('calls.incoming')|tojson }});
+                const data = await res.json();
+                if (data.ok && data.call) {
+                    currentCallId = data.call.id;
+                    nameEl.textContent = data.call.caller_name || 'Someone';
+                    joinEl.href = data.call.room_url;
+                    banner.classList.remove('hidden');
+                } else {
+                    currentCallId = null;
+                    banner.classList.add('hidden');
+                }
+            } catch (_) { /* ignore */ }
+        }
+
+        if (declineEl) {
+            declineEl.addEventListener('click', async function () {
+                if (!currentCallId) return;
+                try {
+                    await fetch('/api/calls/' + currentCallId + '/end', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ reason: 'missed' }),
+                    });
+                } catch (_) { /* ignore */ }
+                banner.classList.add('hidden');
+                currentCallId = null;
+            });
+        }
+
+        pollIncoming();
+        setInterval(pollIncoming, 3000);
+    })();
+    </script>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,26 @@
+# EZN — web app + EthSL translation stack
+# Install: pip install -r requirements.txt
+
+# --- Core web / Flask ---
+Flask>=3.0,<4
+Authlib>=1.3,<2
+python-dotenv>=1.0,<2
+requests>=2.31,<3
+Werkzeug>=3.0,<4
+Pillow>=10.0,<13
+
+# --- In-call sign translation (Data Collection RF / optional Gemini) ---
+numpy>=1.24,<3
+opencv-python>=4.8,<6
+mediapipe>=0.10,<0.11
+cvzone>=1.6,<3
+scikit-learn>=1.3,<2
+
+# --- Optional offline TTS for detect.py / gemini_detect.py ---
+# Falls back to Windows SAPI if this is missing
+pyttsx3>=2.90,<3
+
+# --- Speech → avatar keyword listener (python -m services.avatar_keyword) ---
+SpeechRecognition>=3.10,<4
+# Mic backend for SpeechRecognition (Windows: use a prebuilt wheel if pip fails)
+PyAudio>=0.2.13,<1
